@@ -40,8 +40,8 @@ jobs:
 
   deploy:
     name: Deploy to GitHub pages
-    # Do not run this unless *pushing* to `master`.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # Only deploy from `master`, on a push or a manual run.
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
