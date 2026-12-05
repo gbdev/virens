@@ -398,33 +398,25 @@ useHead({
         </div>
       </div>
       <br />
-      <div class="card mb-0">
-        <div class="justify-content-between mb-6">
-          <h3>Gallery</h3>
-          <div>
-            <Galleria
-              :value="images"
-              :numVisible="5"
-              containerStyle="max-width: 640px"
-              :showItemNavigators="true"
-              :showThumbnails="false"
-            >
-              <template #item="slotProps">
-                <img
-                  :src="slotProps.item.itemImageSrc"
-                  :alt="slotProps.item.alt"
-                  style="width: 100%; image-rendering: pixelated"
-                />
-              </template>
-              <template #thumbnail="slotProps">
-                <img
-                  :src="slotProps.item.thumbnailImageSrc"
-                  style="width: 32px"
-                />
-              </template>
-            </Galleria>
-          </div>
-        </div>
+      <div class="card mb-0 gallery-card">
+        <h3 class="additional-padding">Gallery</h3>
+        <Galleria
+          :value="images"
+          :numVisible="5"
+          :showItemNavigators="true"
+          :showThumbnails="false"
+        >
+          <template #item="slotProps">
+            <img
+              :src="slotProps.item.itemImageSrc"
+              :alt="slotProps.item.alt"
+              class="gallery-image"
+            />
+          </template>
+          <template #thumbnail="slotProps">
+            <img :src="slotProps.item.thumbnailImageSrc" style="width: 32px" />
+          </template>
+        </Galleria>
       </div>
     </div>
   </div>
@@ -673,6 +665,19 @@ td.value-title.devtoolinfo {
 
 .emulator-card {
   padding: 0;
+}
+
+/* Like the emulator card: only the heading is padded, the screenshots go
+   edge to edge (clipped to the card's rounded corners) */
+.gallery-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.gallery-image {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
 }
 
 .additional-padding {
