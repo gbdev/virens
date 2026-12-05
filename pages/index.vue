@@ -126,7 +126,6 @@ const heroStats = computed(() => {
       </div>
     </div>
     <section class="col-12 section-header">
-      <p class="eyebrow">Curated picks</p>
       <h2 class="section-title">Showcase</h2>
     </section>
     <Showcase
@@ -281,16 +280,6 @@ export default {
 </style>
 
 <style scoped>
-/* Small uppercase label above a heading */
-.eyebrow {
-  margin: 0 0 1rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--primary-color);
-}
-
 /* Stats strip: big monospaced numbers with small labels */
 .stats-strip {
   display: flex;
