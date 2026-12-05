@@ -9,7 +9,19 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Index of the first row shown and rows per page, so the paging can be
+  // controlled (and kept in the URL) by the parent
+  first: {
+    type: Number,
+    default: 0,
+  },
+  rows: {
+    type: Number,
+    default: 50,
+  },
 });
+
+defineEmits(["update:first", "update:rows"]);
 
 const PLATFORM_NAMES = {
   GB: "Game Boy",
@@ -27,7 +39,7 @@ function dateSortValue(row) {
 }
 
 // Precompute display and sort values, so every column sorts on plain fields
-const rows = computed(() =>
+const tableData = computed(() =>
   (props.entries || []).map((entry) => {
     const date = parseEntryDate(entry.date);
     return {
@@ -44,10 +56,13 @@ const rows = computed(() =>
 
 <template>
   <DataTable
-    :value="rows"
+    :value="tableData"
     :paginator="paginator"
-    :rows="50"
+    :first="first"
+    :rows="rows"
     :rowsPerPageOptions="[25, 50, 100]"
+    @update:first="$emit('update:first', $event)"
+    @update:rows="$emit('update:rows', $event)"
     sortMode="single"
     responsiveLayout="scroll"
     class="p-datatable-sm entry-table"

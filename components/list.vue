@@ -2,7 +2,14 @@
 const config = useRuntimeConfig().public;
 </script>
 <template>
-  <DataView :value="entries" :layout="layout" :paginator="paginator" :rows="18">
+  <DataView
+    :value="entries"
+    :layout="layout"
+    :paginator="paginator"
+    :rows="18"
+    :first="first"
+    @update:first="$emit('update:first', $event)"
+  >
     <template #grid="slotProps">
       <div class="listgrid col-12 sm:col-6 lg:col-3 xl:col-2">
         <div class="product-grid-item card">
@@ -43,12 +50,19 @@ const config = useRuntimeConfig().public;
 <script>
 export default {
   name: "List",
+  emits: ["update:first"],
   props: {
     msg: String,
     entries: Array,
     paginator: {
       type: Boolean,
       default: true,
+    },
+    // Index of the first entry shown, so the page can be controlled (and
+    // kept in the URL) by the parent
+    first: {
+      type: Number,
+      default: 0,
     },
   },
   data() {

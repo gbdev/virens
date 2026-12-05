@@ -88,7 +88,7 @@ useHead({
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon"> Title </span>
           <InputText
-            @input="handlesearch"
+            @input="onTextInput"
             @keyup.enter="handlesearch()"
             v-model="textQuery"
             placeholder="Text query"
@@ -138,8 +138,15 @@ useHead({
         Welp, it looks like there are no results matching your query.
         <a href="#" @click="resetsearch">Reset?</a>
       </div>
-      <EntryTable v-if="view == 'table'" :entries="entries" />
-      <List v-else :entries="entries" />
+      <EntryTable
+        v-if="view == 'table'"
+        :entries="entries"
+        :first="first"
+        :rows="tableRows"
+        @update:first="onFirst"
+        @update:rows="onRows"
+      />
+      <List v-else :entries="entries" :first="first" @update:first="onFirst" />
     </div>
   </div>
 </template>
@@ -149,10 +156,40 @@ import EntryTable from "../components/entry-table";
 
 const VIEW_STORAGE_KEY = "hh-search-view";
 
+// Entries per page in the grid view, and the table view's rows per page
+const GRID_ROWS = 18;
+const TABLE_ROWS = 50;
+const TABLE_ROWS_OPTIONS = [25, 50, 100];
+
+// A comparable form of a URL query, so the same search gives the same key
+// however it's written: a single value or a one-element array, tag casing
+// (the API ignores it) and parameter order
+function queryKey(query) {
+  return JSON.stringify(
+    Object.keys(query)
+      .sort()
+      .map((key) => {
+        const values = Array.isArray(query[key]) ? query[key] : [query[key]];
+        return [
+          key,
+          values.map((v) =>
+            key == "tags" ? String(v).toLowerCase() : String(v),
+          ),
+        ];
+      })
+      .filter(([, values]) => values.length > 0),
+  );
+}
+
 export default {
   methods: {
     setView: function (view) {
+      if (view == this.view) return;
       this.view = view;
+      // Pages differ in size between the views, so start again from the
+      // first one. The view itself isn't in the URL, so don't add an entry.
+      this.first = 0;
+      this.syncUrl("replace");
       try {
         localStorage.setItem(VIEW_STORAGE_KEY, view);
       } catch (e) {
@@ -187,72 +224,129 @@ export default {
       this.selectedTags = [];
       this.handlesearch();
     },
+    // A filter changed: go back to the first page, run the search and record
+    // it as a new history entry
     handlesearch: function () {
-      let config = useRuntimeConfig().public;
-      let baseurl = config.BASE_API_URL + "/api/search?";
-      let params = {};
-      let tags = [];
-      if (this.selectedTags.length > 0) {
-        this.selectedTags.forEach((tagobj) => {
-          tags.push(tagobj["value"]);
-        });
-      }
-
+      this.typing = false;
+      this.first = 0;
+      this.fetchEntries();
+      this.syncUrl("push");
+    },
+    // Typing in the title box searches on every keystroke, but the whole
+    // query should take a single history entry, not one per character
+    onTextInput: function () {
+      this.first = 0;
+      this.fetchEntries();
+      this.syncUrl(this.typing ? "replace" : "push");
+      this.typing = true;
+    },
+    // The paginator moved (page change, or table sorting resetting it)
+    onFirst: function (first) {
+      this.typing = false;
+      this.first = first;
+      this.scheduleSync();
+    },
+    // Rows per page changed in the table view: the paginator emits both the
+    // new first row and the new rows, so record them as one history entry
+    onRows: function (rows) {
+      this.typing = false;
+      this.tableRows = rows;
+      this.scheduleSync();
+    },
+    scheduleSync: function () {
+      if (this.syncScheduled) return;
+      this.syncScheduled = true;
+      this.$nextTick(() => {
+        this.syncScheduled = false;
+        this.syncUrl("push");
+      });
+    },
+    rowsPerPage: function () {
+      return this.view == "table" ? this.tableRows : GRID_ROWS;
+    },
+    // The API parameters for the selected filters
+    filterParams: function () {
+      const params = {};
       if (this.selectedPlatform) {
-        params["platform"] = this.selectedPlatform.code;
+        params.platform = this.selectedPlatform.code;
       }
-      if (tags != []) {
-        params["tags"] = tags;
+      if (this.selectedTags.length > 0) {
+        params.tags = this.selectedTags.map((tagobj) => tagobj.value);
       }
-      if (this.selectedType.name != "All") {
-        params["typetag"] = this.selectedType.code;
+      if (this.selectedType.code != "all") {
+        params.typetag = this.selectedType.code;
       }
       if (this.textQuery) {
-        params["q"] = this.textQuery;
+        params.q = this.textQuery;
       }
-      let url = baseurl + new URLSearchParams({ results: 10000, ...params });
-
-      fetch(url).then((response) => {
-        let gameblob = response.json().then((data) => {
-          this.entries = data["entries"];
-        });
-      });
-
-      this.$router.push({ query: params });
+      return params;
     },
-    setSearchParameters: function () {
-      // Let's check if there are some query param we should honor
-      if (this.$route.query.q) {
-        this.textQuery = this.$route.query.q;
+    // The URL query for the current state: the filters plus the page (and
+    // the rows per page, which only the table view lets you change)
+    buildQuery: function () {
+      const query = this.filterParams();
+      const page = Math.floor(this.first / this.rowsPerPage()) + 1;
+      if (page > 1) {
+        query.page = String(page);
       }
-      if (this.$route.query.platform) {
-        if (
-          ["gb", "gbc", "gba", "nes"].includes(
-            this.$route.query.platform.toLowerCase(),
-          )
-        ) {
-          this.selectedPlatform = {
-            name: this.$route.query.platform.toUpperCase(),
-            code: this.$route.query.platform.toUpperCase(),
-          };
-        }
+      if (this.view == "table" && this.tableRows != TABLE_ROWS) {
+        query.rows = String(this.tableRows);
       }
-      if (this.$route.query.typetag) {
-        if (
-          ["all", "game", "demo", "music", "tool"].includes(
-            this.$route.query.typetag.toLowerCase(),
-          )
-        ) {
-          this.selectedType = {
-            name:
-              this.$route.query.typetag.charAt(0).toUpperCase() +
-              this.$route.query.typetag.slice(1),
-            code: this.$route.query.typetag.toLowerCase(),
-          };
-        }
+      return query;
+    },
+    syncUrl: function (mode) {
+      const query = this.buildQuery();
+      // Nothing to record if the URL already says the same
+      if (queryKey(query) == queryKey(this.$route.query)) return;
+      this.$router[mode]({ query });
+    },
+    fetchEntries: function () {
+      const config = useRuntimeConfig().public;
+      const params = new URLSearchParams({
+        results: 10000,
+        ...this.filterParams(),
+      });
+      // Responses can arrive out of order (e.g. while typing): only the
+      // latest request gets to set the results
+      const request = ++this.lastRequest;
+      fetch(config.BASE_API_URL + "/api/search?" + params)
+        .then((response) => response.json())
+        .then((data) => {
+          if (request != this.lastRequest) return;
+          this.entries = data["entries"];
+          // A page past the end of the results (e.g. an old link) shows the
+          // last page instead
+          const perPage = this.rowsPerPage();
+          if (this.first > 0 && this.first >= this.entries.length) {
+            this.first =
+              Math.max(0, Math.ceil(this.entries.length / perPage) - 1) *
+              perPage;
+            this.syncUrl("replace");
+          }
+        });
+    },
+    // Set every filter, the page and the rows per page from the URL query,
+    // ignoring values that aren't valid
+    setSearchParameters: function (query) {
+      const one = (value) => (Array.isArray(value) ? value[0] : value);
+      this.textQuery = one(query.q) || null;
+
+      this.selectedPlatform = null;
+      const platform = String(one(query.platform) || "").toUpperCase();
+      if (["GB", "GBC", "GBA", "NES"].includes(platform)) {
+        this.selectedPlatform = { name: platform, code: platform };
       }
-      if (this.$route.query.tags) {
-        const { tags } = this.$route.query;
+
+      this.selectedType = { name: "All", code: "all" };
+      const typetag = String(one(query.typetag) || "").toLowerCase();
+      const type = this.types.find((option) => option.code == typetag);
+      if (type) {
+        this.selectedType = type;
+      }
+
+      this.selectedTags = [];
+      if (query.tags) {
+        const { tags } = query;
         // Normalise to an array, since when only one tag is passed it's a
         // string, and accept comma-separated tags too (as the API does)
         const tagList = (Array.isArray(tags) ? tags : [tags])
@@ -266,6 +360,26 @@ export default {
           }
         });
       }
+
+      this.tableRows = TABLE_ROWS;
+      const rows = parseInt(one(query.rows), 10);
+      if (TABLE_ROWS_OPTIONS.includes(rows)) {
+        this.tableRows = rows;
+      }
+
+      const page = parseInt(one(query.page), 10);
+      this.first = page > 1 ? (page - 1) * this.rowsPerPage() : 0;
+    },
+  },
+  watch: {
+    // Back/forward (or a link to another search) changed the URL: show what
+    // it describes. URL changes made by this page already match its state.
+    "$route.query": function (query) {
+      if (this.$route.path != "/search") return;
+      if (queryKey(query) == queryKey(this.buildQuery())) return;
+      this.typing = false;
+      this.setSearchParameters(query);
+      this.fetchEntries();
     },
   },
   mounted: function () {
@@ -276,13 +390,20 @@ export default {
     } catch (e) {
       // Storage unavailable, keep the default grid view
     }
-    this.setSearchParameters();
-    this.handlesearch();
+    this.setSearchParameters(this.$route.query);
+    this.fetchEntries();
+    // Normalise the URL (e.g. tag casing) without adding a history entry
+    this.syncUrl("replace");
   },
   data() {
     return {
       entries: null,
       view: "grid",
+      first: 0,
+      tableRows: TABLE_ROWS,
+      typing: false,
+      syncScheduled: false,
+      lastRequest: 0,
       selectedPlatform: null,
       textQuery: null,
       platforms: [
