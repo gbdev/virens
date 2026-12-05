@@ -47,6 +47,12 @@
 }
 
 @media (max-width: 991px) {
+  /* The grid's negative side margins stick out of the container's small
+     side padding: clip them, or the whole page gets wider than the screen */
+  .layout-main-container {
+    overflow-x: clip;
+  }
+
   .layout-wrapper {
     .layout-main-container {
       margin-left: 0;
