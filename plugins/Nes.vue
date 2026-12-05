@@ -15,6 +15,7 @@
       <div class="emulator-controls">
         <Button
           @click="togglemute"
+          class="mute-button"
           :icon="mute ? 'pi pi-volume-off' : 'pi pi-volume-up'"
           v-tooltip.top="mute ? 'Unmute' : 'Mute'"
           :aria-label="mute ? 'Unmute' : 'Mute'"
@@ -735,7 +736,16 @@ class WebGLRenderer {
   min-width: 5rem;
   margin: 0 0.5rem;
 }
+/* Mute and fullscreen: the same square, as tall as the palette input */
+.mute-button,
 .fullscreen-button {
-  width: 42px;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
+/* The mute icon is a font glyph: bring it to the fullscreen icon's size */
+.mute-button :deep(.p-button-icon) {
+  font-size: 1.3rem;
 }
 </style>
