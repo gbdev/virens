@@ -44,78 +44,72 @@
       </div>
     </div>
 
-    <div class="grid p-fluid additional-padding" v-show="loading == 1">
-      <div class="col-4 md:col-6 sm:col-6 vertical-align-bottom">
-        <div style="padding: 1rem">
-          <Slider
-            orientation="horizontal"
-            v-model="volume"
-            :step="0.0025"
-            :min="0"
-            :max="1"
-          />
-        </div>
+    <div class="emulator-controls" v-show="loading == 1">
+      <Button
+        @click="togglemute"
+        :icon="volume_btn_icon"
+        v-tooltip.top="mute ? 'Unmute' : 'Mute'"
+        :aria-label="mute ? 'Unmute' : 'Mute'"
+      />
+      <Slider
+        class="volume-slider"
+        orientation="horizontal"
+        v-model="volume"
+        :step="0.0025"
+        :min="0"
+        :max="1"
+      />
+      <div v-if="gameData.platform == 'GB'" class="palette">
+        <label for="palette">Palette</label>
+        <InputNumber
+          inputId="palette"
+          v-model="pal"
+          mode="decimal"
+          :min="0"
+          :max="83"
+          showButtons
+          buttonLayout="horizontal"
+          decrementButtonClass="p-button-secondary"
+          incrementButtonClass="p-button-secondary"
+          incrementButtonIcon="pi pi-plus"
+          decrementButtonIcon="pi pi-minus"
+          @click="setPal(pal)"
+          size="large"
+        />
       </div>
-      <div class="col-2 md:col-1 sm:col-1">
-        <div class="p-inputgroup">
-          <Button @click="togglemute" :icon="volume_btn_icon" iconPos="right" />
-        </div>
-      </div>
-      <div class="col-5 md:col-3 sm:col-3">
-        <div class="p-inputgroup">
-          <div v-if="gameData.platform == 'GB'">
-            <label for="palette">Palette</label>
-            <InputNumber
-              inputId="palette"
-              v-model="pal"
-              mode="decimal"
-              :min="0"
-              :max="83"
-              showButtons
-              buttonLayout="horizontal"
-              decrementButtonClass="p-button-secondary"
-              incrementButtonClass="p-button-secondary"
-              incrementButtonIcon="pi pi-plus"
-              decrementButtonIcon="pi pi-minus"
-              @click="setPal(pal)"
-              size="large"
-            />
-          </div>
-        </div>
-      </div>
-      <div class="col-12 md:col-2 sm:col-2 vertical-align-bottom">
-        <Button
-          @click="toggleFullscreen"
-          variant="outlined"
-          size="small"
-          style="width: 42px"
+      <Button
+        @click="toggleFullscreen"
+        variant="outlined"
+        size="small"
+        class="fullscreen-button"
+        v-tooltip.top="'Fullscreen'"
+        aria-label="Fullscreen"
+      >
+        <svg
+          height="24px"
+          viewBox="0 0 21 21"
+          width="100%"
+          xmlns="http://www.w3.org/2000/svg"
         >
-          <svg
-            height="24px"
-            viewBox="0 0 21 21"
-            width="100%"
-            xmlns="http://www.w3.org/2000/svg"
+          <g
+            fill="none"
+            fill-rule="evenodd"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            transform="translate(2 2)"
           >
-            <g
-              fill="none"
-              fill-rule="evenodd"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              transform="translate(2 2)"
-            >
-              <path d="m16.5 5.5v-4.978l-5.5.014" />
-              <path d="m16.5.522-6 5.907" />
-              <path d="m11 16.521 5.5.002-.013-5.5" />
-              <path d="m16.5 16.429-6-5.907" />
-              <path d="m.5 5.5v-5h5.5" />
-              <path d="m6.5 6.429-6-5.907" />
-              <path d="m6 16.516-5.5.007v-5.023" />
-              <path d="m6.5 10.5-6 6" />
-            </g>
-          </svg>
-        </Button>
-      </div>
+            <path d="m16.5 5.5v-4.978l-5.5.014" />
+            <path d="m16.5.522-6 5.907" />
+            <path d="m11 16.521 5.5.002-.013-5.5" />
+            <path d="m16.5 16.429-6-5.907" />
+            <path d="m.5 5.5v-5h5.5" />
+            <path d="m6.5 6.429-6-5.907" />
+            <path d="m6 16.516-5.5.007v-5.023" />
+            <path d="m6.5 10.5-6 6" />
+          </g>
+        </svg>
+      </Button>
     </div>
     <br />
   </div>
@@ -1456,10 +1450,43 @@ class Rewind {
 </script>
 
 <style scoped>
-.additional-padding {
-  padding: 1.5rem 1em 0.1rem 1rem;
+/* Emulator controls: mute, volume, (palette,) fullscreen on one row. Kept
+   the same in the GB/GBC (Emulator), GBA (Medusa) and NES players. */
+.emulator-controls {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+.volume-slider {
+  flex: 1;
+  min-width: 5rem;
+  margin: 0 0.5rem;
+}
+.fullscreen-button {
+  width: 42px;
+}
+/* The palette label sits above its input, so it doesn't push the row's
+   other controls out of line */
+.palette {
+  position: relative;
+  flex: 0 0 9rem;
+}
+.palette :deep(.p-inputnumber) {
+  width: 100%;
+}
+.palette :deep(.p-inputnumber-input) {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+.palette label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
 }
 .gamecanvas {
   image-rendering: pixelated;

@@ -11,6 +11,55 @@
         class="shadow-3 gamecanvas"
         ref="gamecanvas"
       ></canvas>
+      <div class="emulator-controls">
+        <Button
+          @click="togglemute"
+          :icon="mute ? 'pi pi-volume-off' : 'pi pi-volume-up'"
+          v-tooltip.top="mute ? 'Unmute' : 'Mute'"
+          :aria-label="mute ? 'Unmute' : 'Mute'"
+        />
+        <Slider
+          class="volume-slider"
+          orientation="horizontal"
+          v-model="volume"
+          :step="0.0025"
+          :min="0"
+          :max="1"
+        />
+        <Button
+          @click="toggleFullscreen"
+          variant="outlined"
+          size="small"
+          class="fullscreen-button"
+          v-tooltip.top="'Fullscreen'"
+          aria-label="Fullscreen"
+        >
+          <svg
+            height="24px"
+            viewBox="0 0 21 21"
+            width="100%"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <g
+              fill="none"
+              fill-rule="evenodd"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              transform="translate(2 2)"
+            >
+              <path d="m16.5 5.5v-4.978l-5.5.014" />
+              <path d="m16.5.522-6 5.907" />
+              <path d="m11 16.521 5.5.002-.013-5.5" />
+              <path d="m16.5 16.429-6-5.907" />
+              <path d="m.5 5.5v-5h5.5" />
+              <path d="m6.5 6.429-6-5.907" />
+              <path d="m6 16.516-5.5.007v-5.023" />
+              <path d="m6.5 10.5-6 6" />
+            </g>
+          </svg>
+        </Button>
+      </div>
     </div>
   </div>
 </template>
@@ -670,5 +719,22 @@ class WebGLRenderer {
   user-select: none;
   -webkit-user-select: none; /* binjgb */
   overflow: hidden;
+}
+/* Emulator controls: mute, volume, (palette,) fullscreen on one row. Kept
+   the same in the GB/GBC (Emulator), GBA (Medusa) and NES players. */
+.emulator-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+.volume-slider {
+  flex: 1;
+  min-width: 5rem;
+  margin: 0 0.5rem;
+}
+.fullscreen-button {
+  width: 42px;
 }
 </style>
