@@ -187,10 +187,10 @@ useHead({
           </template>
         </ClientOnly>
       </div>
-      <!-- The GB/GBC player puts its on-screen joypad card here -->
+      <!-- The GB/GBC and GBA players put their on-screen joypad card here -->
       <div id="touch-controls"></div>
       <br />
-      <div class="card mb-0" v-if="!touchEnabled || game.platform == 'GBA'">
+      <div class="card mb-0" v-if="!touchEnabled || game.platform == 'NES'">
         <h3>Controls</h3>
         <!-- GB, GBC and NES share the same keys, GBA has its own; the header
              names the console -->

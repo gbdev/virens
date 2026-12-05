@@ -8,9 +8,20 @@
     <Button label="Loading game ROM.." class="p-button-text" disabled />
   </div>
   <EmulatorStart v-show="loading == 0" :gameData="gameData" @start="start()" />
-  <div v-show="loading == 2">
+  <div v-show="loading == 2" :class="{ 'touch-layout': touchControls }">
     <canvas class="shadow-3 gamecanvas" ref="gamecanvas"> </canvas>
-    <div class="emulator-controls">
+  </div>
+  <!-- On touch screens, the on-screen joypad, in its own card under the
+       emulator one -->
+  <TouchJoypad
+    :visible="touchControls"
+    shoulders
+    :layoutKey="loading"
+    @button="touchButton"
+  />
+  <!-- Under the screen; on touch screens, under the joypad instead -->
+  <Teleport defer to="#touch-controls-row" :disabled="!touchControls">
+    <div class="emulator-controls" v-show="loading == 2">
       <Button
         @click="togglemute"
         class="mute-button"
@@ -60,10 +71,24 @@
         </svg>
       </Button>
     </div>
-  </div>
+  </Teleport>
 </template>
 <script>
 import mGBA from "../mgba.js";
+
+// Keys mGBA plays with: pressing one hides the on-screen joypad
+const GBA_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "KeyX",
+  "KeyZ",
+  "KeyA",
+  "KeyS",
+  "Enter",
+  "Backspace",
+]);
 
 export default {
   name: "Medusa",
@@ -95,12 +120,30 @@ export default {
       mute: false,
       started: false,
       loading: 0,
+      // Show the on-screen joypad: set when the game starts on a touch
+      // screen, unset by a key, set again by a touch
+      touchControls: false,
     };
   },
   mounted: function () {
     //this.start();
   },
+  unmounted: function () {
+    window.removeEventListener("keydown", this.keyHidesJoypad);
+    window.removeEventListener("touchstart", this.touchShowsJoypad);
+  },
   methods: {
+    keyHidesJoypad: function (event) {
+      if (GBA_KEYS.has(event.code)) this.touchControls = false;
+    },
+    touchShowsJoypad: function () {
+      this.touchControls = true;
+    },
+    // A button of the on-screen joypad went down or up
+    touchButton: function (name, down) {
+      if (this.loading != 2) return;
+      window.Module[(down ? "_pressKey" : "_releaseKey") + name]();
+    },
     unmute: function () {
       window.Module._unmute();
     },
@@ -133,6 +176,9 @@ export default {
               window.Module.loadFile("/hh-gba-data/game.gba");
               this.loading = 2;
               window.Module._setVolume(this.volume);
+              this.touchControls = "ontouchstart" in document.documentElement;
+              window.addEventListener("keydown", this.keyHidesJoypad);
+              window.addEventListener("touchstart", this.touchShowsJoypad);
             });
           });
         });
@@ -171,6 +217,15 @@ export default {
   width: 100%;
   /* GBA original resolution ratio */
   aspect-ratio: 240 / 160;
+}
+
+/* Touch layout: the screen alone in the emulator card, with no gaps (the
+   canvas's text baseline), and the volume/fullscreen row under the joypad */
+.touch-layout .gamecanvas {
+  display: block;
+}
+#touch-controls-row .emulator-controls {
+  padding: 1rem 0 0;
 }
 
 /* Emulator controls: mute, volume, (palette,) fullscreen on one row. Kept

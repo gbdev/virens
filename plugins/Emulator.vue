@@ -29,30 +29,13 @@
       ></canvas>
     </div>
 
-    <!-- On touch screens, the joypad gets its own card under the emulator
-         one (the slot is in the game page), so it never covers the screen -->
-    <Teleport to="#touch-controls">
-      <div class="card mb-0 touch-card" v-show="touchControls">
-        <!-- Reaches the bottom of the screen, with the joypad at its bottom -->
-        <div class="joypad-area" ref="joypadArea" :style="joypadAreaStyle">
-          <div id="controller" :style="{ zoom: joypadZoom }">
-            <div id="controller_dpad">
-              <div id="controller_left"></div>
-              <div id="controller_right"></div>
-              <div id="controller_up"></div>
-              <div id="controller_down"></div>
-            </div>
-            <div id="controller_select" class="capsuleBtn">Select</div>
-            <div id="controller_start" class="capsuleBtn">Start</div>
-            <div id="controller_b" class="roundBtn">B</div>
-            <div id="controller_a" class="roundBtn">A</div>
-          </div>
-        </div>
-        <!-- The volume/palette/fullscreen row goes here, under the joypad
-             (just below the bottom of the screen) -->
-        <div id="touch-controls-row"></div>
-      </div>
-    </Teleport>
+    <!-- On touch screens, the on-screen joypad, in its own card under the
+         emulator one -->
+    <TouchJoypad
+      :visible="touchControls"
+      :layoutKey="loading"
+      @button="touchButton"
+    />
 
     <!-- Under the screen; on touch screens, under the joypad instead -->
     <Teleport defer to="#touch-controls-row" :disabled="!touchControls">
@@ -162,11 +145,6 @@ const BUILTIN_PALETTES = 83; // See builtin-palettes.def.
 const GAMEPAD_POLLING_INTERVAL = 1000 / 60 / 4; // When activated, poll for gamepad input about ~4 times per gameboy frame (~240 times second)
 const GAMEPAD_KEYMAP_STANDARD_STR = "standard"; // Try to use "standard" HTML5 mapping config if available
 
-const OSGP_DEADZONE = 0.1;
-// Height of the on-screen joypad (#controller) and the room left under it
-const JOYPAD_HEIGHT = 184;
-const JOYPAD_MARGIN = 12;
-
 export default {
   name: "Emulator",
   props: {
@@ -229,33 +207,9 @@ export default {
       volume_btn_icon: "pi pi-volume-up",
       // Show the on-screen joypad (touch screen in use, set by the emulator)
       touchControls: false,
-      // Height that takes the joypad down to the bottom of the screen, and
-      // its scale when the screen is too short for it
-      joypadAreaHeight: 0,
-      joypadZoom: 1,
     };
   },
-  computed: {
-    // The joypad reaches the bottom of the screen, so game and joypad fill
-    // it exactly and the rest of the page is below
-    joypadAreaStyle() {
-      if (!this.joypadAreaHeight) return {};
-      return { minHeight: `${this.joypadAreaHeight}px` };
-    },
-  },
   watch: {
-    touchControls(on) {
-      if (on) {
-        this.fitTouchCard();
-        window.addEventListener("resize", this.fitTouchCard);
-      } else {
-        window.removeEventListener("resize", this.fitTouchCard);
-      }
-    },
-    // The game screen showing up moves the joypad down
-    loading() {
-      this.fitTouchCard();
-    },
     // Whenever the palette gets changed from the UI, set it in the emulator
     pal(oldvalue, newPal) {
       this.setPal(newPal);
@@ -263,30 +217,14 @@ export default {
   },
   unmounted: function () {
     Emulator.stop();
-    window.removeEventListener("resize", this.fitTouchCard);
   },
   mounted: function () {
     //this.start()
   },
   methods: {
-    // Size the joypad area so the joypad ends at the bottom of the screen
-    // (window height, which follows the mobile browser bars showing/hiding),
-    // once the layout above it is final
-    fitTouchCard: function () {
-      this.$nextTick(() =>
-        requestAnimationFrame(() => {
-          const area = this.$refs.joypadArea;
-          if (!this.touchControls || !area) return;
-          const top = area.getBoundingClientRect().top + window.scrollY;
-          const room = window.innerHeight - top;
-          this.joypadAreaHeight = Math.max(0, room);
-          // Shrink the joypad (down to 3/4) if it doesn't fit under the game
-          this.joypadZoom = Math.max(
-            0.75,
-            Math.min(1, (room - JOYPAD_MARGIN) / JOYPAD_HEIGHT),
-          );
-        }),
-      );
+    // A button of the on-screen joypad went down or up
+    touchButton: function (name, down) {
+      if (emulator) emulator["setJoyp" + name](down);
     },
     start: function () {
       if (this.loading == 0) {
@@ -935,6 +873,7 @@ class Emulator {
   }
   destroy() {
     this.unbindKeys();
+    this.unbindTouch();
     this.gamepad.shutdown();
     this.cancelAnimationFrame();
     clearInterval(this.rewindIntervalId);
@@ -1076,117 +1015,14 @@ class Emulator {
     window.vm.touchControls = this.touchEnabled;
   }
 
+  // Touching the screen brings the on-screen joypad back (a key hides it)
   bindTouch() {
-    const controllerEl = $("#controller");
-    const dpadEl = $("#controller_dpad");
-    const selectEl = $("#controller_select");
-    const startEl = $("#controller_start");
-    const bEl = $("#controller_b");
-    const aEl = $("#controller_a");
-
-    this.touchFuncs = {
-      controller_b: this.setJoypB.bind(this),
-      controller_a: this.setJoypA.bind(this),
-      controller_start: this.setJoypStart.bind(this),
-      controller_select: this.setJoypSelect.bind(this),
-    };
-
-    this.boundButtonTouchStart = this.buttonTouchStart.bind(this);
-    this.boundButtonTouchEnd = this.buttonTouchEnd.bind(this);
-
-    selectEl.addEventListener("touchstart", this.boundButtonTouchStart);
-    selectEl.addEventListener("touchend", this.boundButtonTouchEnd);
-    startEl.addEventListener("touchstart", this.boundButtonTouchStart);
-    startEl.addEventListener("touchend", this.boundButtonTouchEnd);
-    bEl.addEventListener("touchstart", this.boundButtonTouchStart);
-    bEl.addEventListener("touchend", this.boundButtonTouchEnd);
-    aEl.addEventListener("touchstart", this.boundButtonTouchStart);
-    aEl.addEventListener("touchend", this.boundButtonTouchEnd);
-
-    this.boundDpadTouchStartMove = this.dpadTouchStartMove.bind(this);
-    this.boundDpadTouchEnd = this.dpadTouchEnd.bind(this);
-    dpadEl.addEventListener("touchstart", this.boundDpadTouchStartMove);
-    dpadEl.addEventListener("touchmove", this.boundDpadTouchStartMove);
-    dpadEl.addEventListener("touchend", this.boundDpadTouchEnd);
-
     this.boundTouchRestore = this.touchRestore.bind(this);
     window.addEventListener("touchstart", this.boundTouchRestore);
   }
 
   unbindTouch() {
-    selectEl.removeEventListener("touchstart", this.boundButtonTouchStart);
-    selectEl.removeEventListener("touchend", this.boundButtonTouchEnd);
-    startEl.removeEventListener("touchstart", this.boundButtonTouchStart);
-    startEl.removeEventListener("touchend", this.boundButtonTouchEnd);
-    bEl.removeEventListener("touchstart", this.boundButtonTouchStart);
-    bEl.removeEventListener("touchend", this.boundButtonTouchEnd);
-    aEl.removeEventListener("touchstart", this.boundButtonTouchStart);
-    aEl.removeEventListener("touchend", this.boundButtonTouchEnd);
-
-    dpadEl.removeEventListener("touchstart", this.boundDpadTouchStartMove);
-    dpadEl.removeEventListener("touchmove", this.boundDpadTouchStartMove);
-    dpadEl.removeEventListener("touchend", this.boundDpadTouchEnd);
-
     window.removeEventListener("touchstart", this.boundTouchRestore);
-  }
-
-  buttonTouchStart(event) {
-    if (event.currentTarget.id in this.touchFuncs) {
-      this.touchFuncs[event.currentTarget.id](true);
-      event.currentTarget.classList.add("btnPressed");
-      event.preventDefault();
-    }
-  }
-
-  buttonTouchEnd(event) {
-    if (event.currentTarget.id in this.touchFuncs) {
-      this.touchFuncs[event.currentTarget.id](false);
-      event.currentTarget.classList.remove("btnPressed");
-      event.preventDefault();
-    }
-  }
-
-  dpadTouchStartMove(event) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x =
-      (2 * (event.targetTouches[0].clientX - rect.left)) / rect.width - 1;
-    const y =
-      (2 * (event.targetTouches[0].clientY - rect.top)) / rect.height - 1;
-
-    if (Math.abs(x) > OSGP_DEADZONE) {
-      if (y > x && y < -x) {
-        this.setJoypLeft(true);
-        this.setJoypRight(false);
-      } else if (y < x && y > -x) {
-        this.setJoypLeft(false);
-        this.setJoypRight(true);
-      }
-    } else {
-      this.setJoypLeft(false);
-      this.setJoypRight(false);
-    }
-
-    if (Math.abs(y) > OSGP_DEADZONE) {
-      if (x > y && x < -y) {
-        this.setJoypUp(true);
-        this.setJoypDown(false);
-      } else if (x < y && x > -y) {
-        this.setJoypUp(false);
-        this.setJoypDown(true);
-      }
-    } else {
-      this.setJoypUp(false);
-      this.setJoypDown(false);
-    }
-    event.preventDefault();
-  }
-
-  dpadTouchEnd(event) {
-    this.setJoypLeft(false);
-    this.setJoypRight(false);
-    this.setJoypUp(false);
-    this.setJoypDown(false);
-    event.preventDefault();
   }
 
   touchRestore() {
@@ -1594,166 +1430,6 @@ class Rewind {
   padding: 1rem 0 0;
 }
 
-.touch-card {
-  margin-top: 0;
-  padding: 0 1rem 1rem;
-}
-.joypad-area {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: 12px; /* JOYPAD_MARGIN */
-}
-
-/* The joypad: D-pad on the left, B and A on the right, Select and Start
-   centred under them. The buttons are placed in this box. */
-#controller {
-  position: relative;
-  width: 100%;
-  height: 184px; /* JOYPAD_HEIGHT */
-  max-width: 420px;
-  margin: 0 auto;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-#controller_dpad {
-  position: absolute;
-  /* The cross is drawn 20px inside this box */
-  top: -20px;
-  left: -12px;
-  width: 184px;
-  height: 184px;
-}
-
-#controller_dpad:before {
-  content: "";
-  display: block;
-  width: 48px;
-  height: 48px;
-  background: #5c5c5c;
-  background: radial-gradient(
-    ellipse at center,
-    #5c5c5c 0%,
-    #555 59%,
-    #5c5c5c 60%
-  );
-  position: absolute;
-  left: 68px;
-  top: 68px;
-}
-
-#controller_left {
-  position: absolute;
-  left: 20px;
-  top: 68px;
-  width: 48px;
-  height: 48px;
-  background: #666;
-  background: radial-gradient(ellipse at center, #666 0%, #5c5c5c 80%);
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
-}
-
-#controller_right {
-  position: absolute;
-  left: 116px;
-  top: 68px;
-  width: 48px;
-  height: 48px;
-  background: #666;
-  background: radial-gradient(ellipse at center, #666 0%, #5c5c5c 80%);
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-}
-
-#controller_up {
-  position: absolute;
-  left: 68px;
-  top: 20px;
-  width: 48px;
-  height: 48px;
-  background: #666;
-  background: radial-gradient(ellipse at center, #666 0%, #5c5c5c 80%);
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px;
-}
-
-#controller_down {
-  position: absolute;
-  left: 68px;
-  top: 116px;
-  width: 48px;
-  height: 48px;
-  background: #666;
-  background: radial-gradient(ellipse at center, #666 0%, #5c5c5c 80%);
-  border-bottom-left-radius: 4px;
-  border-bottom-right-radius: 4px;
-}
-
-#controller_a {
-  position: absolute;
-  top: 4px;
-  right: 8px;
-}
-
-#controller_b {
-  position: absolute;
-  top: 44px;
-  right: 88px;
-}
-
-.roundBtn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  font-size: 32px;
-  color: #440f1f;
-  line-height: 64px;
-  width: 64px;
-  height: 64px;
-  border-radius: 64px;
-  background: #870a4c;
-  background: radial-gradient(ellipse at center, #ab1465 0%, #8b1e57 100%);
-  box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.2);
-}
-
-.capsuleBtn {
-  font-weight: bold;
-  font-size: 10px;
-  color: #111;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  line-height: 40px;
-  text-transform: uppercase;
-  width: 64px;
-  height: 32px;
-  border-radius: 40px;
-  background: #222;
-  background: radial-gradient(ellipse at center, #666 0%, #555 100%);
-  box-shadow: 0px 4px 5px rgba(0, 0, 0, 0.2);
-}
-
-#controller_start {
-  position: absolute;
-  bottom: 0;
-  left: calc(50% + 8px);
-}
-
-#controller_select {
-  position: absolute;
-  bottom: 0;
-  right: calc(50% + 8px);
-}
-
-.btnPressed {
-  opacity: 0.5;
-}
-
 /* Small devices in landscape */
 @media only screen and (max-device-width: 300px) and (orientation: landscape) {
   html,
@@ -1776,10 +1452,6 @@ class Rewind {
   #game canvas {
     display: none;
     max-width: 480px;
-  }
-
-  #controller {
-    display: none;
   }
 }
 </style>
