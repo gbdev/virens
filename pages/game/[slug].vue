@@ -187,7 +187,8 @@ useHead({
           >
         </DataTable>
         <DataTable v-else :value="controls" responsiveLayout="scroll">
-          <Column field="gb" header="Game Boy"
+          <!-- GB, GBC and NES share the same keys, the header names the console -->
+          <Column field="gb" :header="platformName"
             ><template #body="slotProps"
               ><Chip :class="buttonClass[slotProps.data.gb]">{{
                 slotProps.data.gb
@@ -455,10 +456,6 @@ export default {
         { gb: "← ↑ → ↓", kb: "← ↑ → ↓" },
         { gb: "L", kb: "A" },
         { gb: "R", kb: "S" },
-      ],
-      columns: [
-        { field: "gb", header: "Game Boy" },
-        { field: "kb", header: "Keyboard" },
       ],
       tooltip: {
         GB: "The cartridge was designed to be played on the original Game Boy",
