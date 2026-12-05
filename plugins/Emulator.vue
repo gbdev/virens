@@ -4,7 +4,7 @@
   control the emulation from the UI.
 -->
 <template>
-  <div>
+  <div :class="{ 'touch-layout': touchControls }">
     <EmulatorStart
       v-show="loading == 0"
       :gameData="gameData"
@@ -27,87 +27,103 @@
         width="160"
         height="144"
       ></canvas>
-      <div id="controller">
-        <div id="controller_dpad">
-          <div id="controller_left"></div>
-          <div id="controller_right"></div>
-          <div id="controller_up"></div>
-          <div id="controller_down"></div>
-        </div>
-        <div id="controller_select" class="capsuleBtn">Select</div>
-        <div id="controller_start" class="capsuleBtn">Start</div>
-        <div id="controller_b" class="roundBtn">B</div>
-        <div id="controller_a" class="roundBtn">A</div>
-      </div>
     </div>
 
-    <div class="emulator-controls" v-show="loading == 1">
-      <Button
-        @click="togglemute"
-        :icon="volume_btn_icon"
-        v-tooltip.top="mute ? 'Unmute' : 'Mute'"
-        :aria-label="mute ? 'Unmute' : 'Mute'"
-      />
-      <Slider
-        class="volume-slider"
-        orientation="horizontal"
-        v-model="volume"
-        :step="0.0025"
-        :min="0"
-        :max="1"
-      />
-      <div v-if="gameData.platform == 'GB'" class="palette">
-        <label for="palette">Palette</label>
-        <InputNumber
-          inputId="palette"
-          v-model="pal"
-          mode="decimal"
-          :min="0"
-          :max="83"
-          showButtons
-          buttonLayout="horizontal"
-          decrementButtonClass="p-button-secondary"
-          incrementButtonClass="p-button-secondary"
-          incrementButtonIcon="pi pi-plus"
-          decrementButtonIcon="pi pi-minus"
-          @click="setPal(pal)"
-          size="large"
-        />
+    <!-- On touch screens, the joypad gets its own card under the emulator
+         one (the slot is in the game page), so it never covers the screen -->
+    <Teleport to="#touch-controls">
+      <div class="card mb-0 touch-card" v-show="touchControls">
+        <!-- Reaches the bottom of the screen, with the joypad at its bottom -->
+        <div class="joypad-area" ref="joypadArea" :style="joypadAreaStyle">
+          <div id="controller" :style="{ zoom: joypadZoom }">
+            <div id="controller_dpad">
+              <div id="controller_left"></div>
+              <div id="controller_right"></div>
+              <div id="controller_up"></div>
+              <div id="controller_down"></div>
+            </div>
+            <div id="controller_select" class="capsuleBtn">Select</div>
+            <div id="controller_start" class="capsuleBtn">Start</div>
+            <div id="controller_b" class="roundBtn">B</div>
+            <div id="controller_a" class="roundBtn">A</div>
+          </div>
+        </div>
+        <!-- The volume/palette/fullscreen row goes here, under the joypad
+             (just below the bottom of the screen) -->
+        <div id="touch-controls-row"></div>
       </div>
-      <Button
-        @click="toggleFullscreen"
-        variant="outlined"
-        size="small"
-        class="fullscreen-button"
-        v-tooltip.top="'Fullscreen'"
-        aria-label="Fullscreen"
-      >
-        <svg
-          height="24px"
-          viewBox="0 0 21 21"
-          width="100%"
-          xmlns="http://www.w3.org/2000/svg"
+    </Teleport>
+
+    <!-- Under the screen; on touch screens, under the joypad instead -->
+    <Teleport defer to="#touch-controls-row" :disabled="!touchControls">
+      <div class="emulator-controls" v-show="loading == 1">
+        <Button
+          @click="togglemute"
+          :icon="volume_btn_icon"
+          v-tooltip.top="mute ? 'Unmute' : 'Mute'"
+          :aria-label="mute ? 'Unmute' : 'Mute'"
+        />
+        <Slider
+          class="volume-slider"
+          orientation="horizontal"
+          v-model="volume"
+          :step="0.0025"
+          :min="0"
+          :max="1"
+        />
+        <div v-if="gameData.platform == 'GB'" class="palette">
+          <label for="palette">Palette</label>
+          <InputNumber
+            inputId="palette"
+            v-model="pal"
+            mode="decimal"
+            :min="0"
+            :max="83"
+            showButtons
+            buttonLayout="horizontal"
+            decrementButtonClass="p-button-secondary"
+            incrementButtonClass="p-button-secondary"
+            incrementButtonIcon="pi pi-plus"
+            decrementButtonIcon="pi pi-minus"
+            @click="setPal(pal)"
+            size="large"
+          />
+        </div>
+        <Button
+          @click="toggleFullscreen"
+          variant="outlined"
+          size="small"
+          class="fullscreen-button"
+          v-tooltip.top="'Fullscreen'"
+          aria-label="Fullscreen"
         >
-          <g
-            fill="none"
-            fill-rule="evenodd"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            transform="translate(2 2)"
+          <svg
+            height="24px"
+            viewBox="0 0 21 21"
+            width="100%"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="m16.5 5.5v-4.978l-5.5.014" />
-            <path d="m16.5.522-6 5.907" />
-            <path d="m11 16.521 5.5.002-.013-5.5" />
-            <path d="m16.5 16.429-6-5.907" />
-            <path d="m.5 5.5v-5h5.5" />
-            <path d="m6.5 6.429-6-5.907" />
-            <path d="m6 16.516-5.5.007v-5.023" />
-            <path d="m6.5 10.5-6 6" />
-          </g>
-        </svg>
-      </Button>
-    </div>
+            <g
+              fill="none"
+              fill-rule="evenodd"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              transform="translate(2 2)"
+            >
+              <path d="m16.5 5.5v-4.978l-5.5.014" />
+              <path d="m16.5.522-6 5.907" />
+              <path d="m11 16.521 5.5.002-.013-5.5" />
+              <path d="m16.5 16.429-6-5.907" />
+              <path d="m.5 5.5v-5h5.5" />
+              <path d="m6.5 6.429-6-5.907" />
+              <path d="m6 16.516-5.5.007v-5.023" />
+              <path d="m6.5 10.5-6 6" />
+            </g>
+          </svg>
+        </Button>
+      </div>
+    </Teleport>
     <br />
   </div>
 </template>
@@ -146,6 +162,9 @@ const GAMEPAD_POLLING_INTERVAL = 1000 / 60 / 4; // When activated, poll for game
 const GAMEPAD_KEYMAP_STANDARD_STR = "standard"; // Try to use "standard" HTML5 mapping config if available
 
 const OSGP_DEADZONE = 0.1;
+// Height of the on-screen joypad (#controller) and the room left under it
+const JOYPAD_HEIGHT = 184;
+const JOYPAD_MARGIN = 12;
 
 export default {
   name: "Emulator",
@@ -207,9 +226,35 @@ export default {
       game: null,
       mute: false,
       volume_btn_icon: "pi pi-volume-up",
+      // Show the on-screen joypad (touch screen in use, set by the emulator)
+      touchControls: false,
+      // Height that takes the joypad down to the bottom of the screen, and
+      // its scale when the screen is too short for it
+      joypadAreaHeight: 0,
+      joypadZoom: 1,
     };
   },
+  computed: {
+    // The joypad reaches the bottom of the screen, so game and joypad fill
+    // it exactly and the rest of the page is below
+    joypadAreaStyle() {
+      if (!this.joypadAreaHeight) return {};
+      return { minHeight: `${this.joypadAreaHeight}px` };
+    },
+  },
   watch: {
+    touchControls(on) {
+      if (on) {
+        this.fitTouchCard();
+        window.addEventListener("resize", this.fitTouchCard);
+      } else {
+        window.removeEventListener("resize", this.fitTouchCard);
+      }
+    },
+    // The game screen showing up moves the joypad down
+    loading() {
+      this.fitTouchCard();
+    },
     // Whenever the palette gets changed from the UI, set it in the emulator
     pal(oldvalue, newPal) {
       this.setPal(newPal);
@@ -217,11 +262,31 @@ export default {
   },
   unmounted: function () {
     Emulator.stop();
+    window.removeEventListener("resize", this.fitTouchCard);
   },
   mounted: function () {
     //this.start()
   },
   methods: {
+    // Size the joypad area so the joypad ends at the bottom of the screen
+    // (window height, which follows the mobile browser bars showing/hiding),
+    // once the layout above it is final
+    fitTouchCard: function () {
+      this.$nextTick(() =>
+        requestAnimationFrame(() => {
+          const area = this.$refs.joypadArea;
+          if (!this.touchControls || !area) return;
+          const top = area.getBoundingClientRect().top + window.scrollY;
+          const room = window.innerHeight - top;
+          this.joypadAreaHeight = Math.max(0, room);
+          // Shrink the joypad (down to 3/4) if it doesn't fit under the game
+          this.joypadZoom = Math.max(
+            0.75,
+            Math.min(1, (room - JOYPAD_MARGIN) / JOYPAD_HEIGHT),
+          );
+        }),
+      );
+    },
     start: function () {
       if (this.loading == 0) {
         // Expose the context to the non-vue emulator code below so it can access the canvas and the emulator settings.
@@ -1007,7 +1072,7 @@ class Emulator {
   }
 
   updateOnscreenGamepad() {
-    $("#controller").style.display = this.touchEnabled ? "block" : "none";
+    window.vm.touchControls = this.touchEnabled;
   }
 
   bindTouch() {
@@ -1028,6 +1093,7 @@ class Emulator {
     this.boundButtonTouchStart = this.buttonTouchStart.bind(this);
     this.boundButtonTouchEnd = this.buttonTouchEnd.bind(this);
 
+    selectEl.addEventListener("touchstart", this.boundButtonTouchStart);
     selectEl.addEventListener("touchend", this.boundButtonTouchEnd);
     startEl.addEventListener("touchstart", this.boundButtonTouchStart);
     startEl.addEventListener("touchend", this.boundButtonTouchEnd);
@@ -1505,20 +1571,49 @@ class Rewind {
   overflow: hidden;
 }
 
-#controller {
+/* Touch layout: the screen alone in the emulator card, with no gaps (the
+   line breaks around it, the canvas's text baseline), and the
+   volume/palette/fullscreen row under the joypad */
+.touch-layout br {
   display: none;
-  position: fixed;
-  bottom: 100px;
-  height: 210px;
-  width: 90%;
+}
+.touch-layout .gamecanvas {
+  display: block;
+}
+#touch-controls-row .emulator-controls {
+  padding: 1rem 0 0;
+}
+
+.touch-card {
+  margin-top: 0;
+  padding: 0 1rem 1rem;
+}
+.joypad-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 12px; /* JOYPAD_MARGIN */
+}
+
+/* The joypad: D-pad on the left, B and A on the right, Select and Start
+   centred under them. The buttons are placed in this box. */
+#controller {
+  position: relative;
+  width: 100%;
+  height: 184px; /* JOYPAD_HEIGHT */
+  max-width: 420px;
+  margin: 0 auto;
   touch-action: none;
-  opacity: 0.8;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #controller_dpad {
   position: absolute;
-  bottom: 20px;
-  left: -5%;
+  /* The cross is drawn 20px inside this box */
+  top: -20px;
+  left: -12px;
   width: 184px;
   height: 184px;
 }
@@ -1590,14 +1685,14 @@ class Rewind {
 
 #controller_a {
   position: absolute;
-  bottom: 110px;
-  right: 20px;
+  top: 4px;
+  right: 8px;
 }
 
 #controller_b {
   position: absolute;
-  bottom: 80px;
-  right: 100px;
+  top: 44px;
+  right: 88px;
 }
 
 .roundBtn {
@@ -1635,48 +1730,18 @@ class Rewind {
 
 #controller_start {
   position: absolute;
-  bottom: 20px;
-  right: 15px;
+  bottom: 0;
+  left: calc(50% + 8px);
 }
 
 #controller_select {
   position: absolute;
-  bottom: 20px;
-  right: 100px;
+  bottom: 0;
+  right: calc(50% + 8px);
 }
 
 .btnPressed {
   opacity: 0.5;
-}
-
-@media only screen and (max-device-width: 320px) and (orientation: portrait) {
-  #controller_dpad {
-    left: -5px;
-    bottom: -5px;
-  }
-
-  #controller_a {
-    right: 5px;
-    bottom: 95px;
-  }
-
-  #controller_b {
-    right: 80px;
-  }
-
-  #controller_start {
-    right: 5px;
-  }
-
-  #controller_select {
-    right: 80px;
-  }
-}
-
-@media only screen and (max-width: 500px) and (max-height: 400px) {
-  #controller {
-    display: none;
-  }
 }
 
 /* Small devices in landscape */
@@ -1705,15 +1770,6 @@ class Rewind {
 
   #controller {
     display: none;
-  }
-}
-
-/* Devices large enough for landscape */
-@media only screen and (min-width: 300px) and (orientation: landscape) {
-  #controller {
-    bottom: 50%;
-    transform: translateY(50%);
-    opacity: 0.5;
   }
 }
 </style>

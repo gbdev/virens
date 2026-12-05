@@ -1,6 +1,38 @@
 <template>
-  <div class="layout-topbar">
-    <span class="layout-topbar-logo"><a href="/">Homebrew Hub</a></span>
+  <div
+    :class="[
+      'layout-topbar',
+      { 'topbar-game-page': onGamePage },
+      game && 'platform-' + game.code,
+    ]"
+  >
+    <!-- Phones and tablets, on a game page: back, then the game's name -->
+    <button
+      v-if="onGamePage"
+      type="button"
+      class="topbar-back"
+      aria-label="Back"
+      @click="goBack"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <span :class="['layout-topbar-logo', { 'with-game': game }]">
+      <a href="/">Homebrew Hub</a>
+      <span v-if="game" class="topbar-game">
+        <span class="topbar-game-title">{{ game.title }}</span>
+        <!-- "A [GAME BOY] game by Jaensche" -->
+        <span class="topbar-game-meta">
+          <span class="topbar-game-article">{{ game.article }}</span>
+          <span class="topbar-game-platform">{{ game.platform }}</span>
+          <span class="topbar-game-byline"
+            >{{ game.kind
+            }}<template v-if="game.developer">
+              by {{ game.developer }}</template
+            ></span
+          >
+        </span>
+      </span>
+    </span>
 
     <button
       class="p-link layout-topbar-menu-button layout-topbar-button"
@@ -38,6 +70,31 @@
 
 <script setup>
 const route = useRoute();
+
+// Set by the game page: { title, platform, code, article, kind,
+// developer }. The top bar renders before
+// the page on the server, so its HTML never has the game: only show it
+// once mounted, so hydration matches the server HTML.
+const topbarGame = useState("topbarGame", () => null);
+const mounted = ref(false);
+onMounted(() => {
+  mounted.value = true;
+});
+const game = computed(() => (mounted.value ? topbarGame.value : null));
+
+// Known from the URL, so the same on the server and the client
+const onGamePage = computed(() => route.path.startsWith("/game/"));
+
+// Back to the previous page of the site, or home when the game page was
+// opened directly
+const router = useRouter();
+function goBack() {
+  if (window.history.state?.back) {
+    router.back();
+  } else {
+    router.push("/");
+  }
+}
 
 // /games, /demos, ... redirect to /search?typetag=..., so match on that
 const sections = [
@@ -84,6 +141,133 @@ function linkClass(href) {
 </style>
 
 <style scoped>
+.topbar-back,
+.topbar-game {
+  display: none;
+}
+
+/* Phones and tablets, on a game page: a taller bar with a back button, a
+   small "Homebrew Hub" home link, the game's name, and its console and
+   developer, over a line in the console's colours. The page needs no
+   other heading above the emulator. */
+@media (max-width: 991px) {
+  .layout-topbar.topbar-game-page {
+    height: 6rem;
+    padding: 0 1rem 0 0.75rem;
+    gap: 0.75rem;
+  }
+  .topbar-game-page::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--platform-gradient, transparent);
+  }
+  .platform-GB {
+    --platform-gradient: linear-gradient(90deg, #9bbc0f, #447144);
+  }
+  .platform-GBC {
+    --platform-gradient: linear-gradient(90deg, #6d6b9e, #9a2257);
+  }
+  .platform-GBA {
+    --platform-gradient: linear-gradient(90deg, #5e48ff, #1e00ff);
+  }
+  .platform-NES {
+    --platform-gradient: linear-gradient(90deg, #ff3b3b, #a80000);
+  }
+  .topbar-game-page .layout-topbar-menu {
+    top: 6rem;
+  }
+
+  .topbar-back {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    order: 1;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-hover);
+    color: var(--text-color);
+    cursor: pointer;
+  }
+  .topbar-back .pi {
+    font-size: 1.1rem;
+  }
+
+  .layout-topbar-logo.with-game {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.2rem;
+  }
+  .with-game a {
+    font-size: 0.7rem;
+    font-family: var(--font-family);
+    font-weight: 600;
+    letter-spacing: 0.15rem;
+    text-transform: uppercase;
+    color: var(--text-color-secondary);
+  }
+  .with-game .topbar-game {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .topbar-game-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: "Schibsted Grotesk", var(--font-family);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text-color);
+  }
+  .topbar-game-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  /* Pill with a border in the console's colours */
+  .topbar-game-platform {
+    flex-shrink: 0;
+    padding: 0.05rem 0.5rem;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    background:
+      linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+      var(--platform-gradient, var(--surface-border)) border-box;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08rem;
+    text-transform: uppercase;
+    color: var(--text-color);
+  }
+  .topbar-game-article {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: var(--text-color-secondary);
+  }
+  .topbar-game-byline {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+    font-size: 0.8rem;
+    color: var(--text-color-secondary);
+  }
+}
+
 .layout-topbar-menu {
   align-items: center;
   gap: 0.25rem;

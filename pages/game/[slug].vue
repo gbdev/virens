@@ -102,6 +102,27 @@ const romFile =
 // Some entries ship no ROM at all (e.g. only a link to an external download)
 const hasRom = !!romFile;
 
+// On phones and tablets the top bar names the game (see topbar.vue)
+const topbarGame = useState("topbarGame", () => null);
+topbarGame.value = {
+  title: game.title,
+  platform: platformName,
+  code: game.platform,
+  // Read as "A [Game Boy] game by ...": "An NES", the others take "A"
+  article: game.platform == "NES" ? "An" : "A",
+  kind:
+    {
+      game: "game",
+      demo: "demo",
+      music: "music cartridge",
+      tool: "tool",
+    }[game.typetag] || "homebrew",
+  developer: developerList.map((dev) => dev.name).join(", "),
+};
+onBeforeUnmount(() => {
+  topbarGame.value = null;
+});
+
 if (hasRom) {
   rom_endpoint =
     config.BASE_API_URL +
@@ -149,10 +170,11 @@ useHead({
     </p>
   </Dialog>
   <div class="grid">
-    <div v-if="hasRom" class="col-12 lg:col-0 xl:col-1"></div>
-    <div v-if="hasRom" class="col-12 lg:col-6 xl:col-5">
+    <!-- Spacer centring the columns on wide screens only -->
+    <div v-if="hasRom" class="hidden xl:block xl:col-1"></div>
+    <div v-if="hasRom" class="col-12 lg:col-6 xl:col-5 emulator-column">
       <div class="card mb-0 emulator-card">
-        <h3 class="additional-padding">Emulator</h3>
+        <h3 class="additional-padding emulator-heading">Emulator</h3>
         <ClientOnly>
           <template v-if="game.platform == 'GBA'">
             <Medusa :gameData="game" :romEndpoint="rom_endpoint" />
@@ -165,6 +187,8 @@ useHead({
           </template>
         </ClientOnly>
       </div>
+      <!-- The GB/GBC player puts its on-screen joypad card here -->
+      <div id="touch-controls"></div>
       <br />
       <div class="card mb-0" v-if="!touchEnabled || game.platform == 'GBA'">
         <h3>Controls</h3>
@@ -664,6 +688,32 @@ td.value-title.devtoolinfo {
   padding: 0;
   /* Keep the start placeholder and the screen inside the rounded corners */
   overflow: hidden;
+}
+
+/* Phones and tablets: the emulator takes the whole screen width, with
+   square corners, right under the top bar (which names the game, so the
+   card has no heading) */
+@media (max-width: 991px) {
+  .emulator-heading {
+    display: none;
+  }
+  /* Let long values wrap, so the info table never makes the page wider
+     than the screen */
+  .info-table td,
+  td.value-title.devtoolinfo {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The card meets the (taller, on game pages) top bar */
+  .emulator-card {
+    margin-top: 0;
+  }
+  .emulator-card,
+  #touch-controls :deep(.touch-card) {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border-radius: 0;
+  }
 }
 
 /* Like the emulator card: only the heading is padded, the screenshots go
