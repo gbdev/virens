@@ -1,9 +1,10 @@
 <template>
   <div>
-    <div v-show="loading == 0" @click="start()">
-      <i class="pi pi-play" style="font-size: 5rem"></i> <br />
-      <h4>Click here to start the emulation</h4>
-    </div>
+    <EmulatorStart
+      v-show="loading == 0"
+      :gameData="gameData"
+      @start="start()"
+    />
     <div ref="gamediv" style="width: 100%" v-show="loading == 1">
       <canvas
         height="240"

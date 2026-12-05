@@ -7,12 +7,7 @@
     <ProgressSpinner style="width: 32px; height: 32px" strokeWidth="4" />
     <Button label="Loading game ROM.." class="p-button-text" disabled />
   </div>
-  <div v-show="loading == 0" @click="start()" style="padding: 75px">
-    <center>
-      <i class="pi pi-play" style="font-size: 5rem"></i> <br />
-      <h4>Click here to start the emulation</h4>
-    </center>
-  </div>
+  <EmulatorStart v-show="loading == 0" :gameData="gameData" @start="start()" />
   <div v-show="loading == 2">
     <canvas class="shadow-3 gamecanvas" ref="gamecanvas"> </canvas>
     <div class="emulator-controls">

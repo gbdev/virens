@@ -662,6 +662,8 @@ td.value-title.devtoolinfo {
 
 .emulator-card {
   padding: 0;
+  /* Keep the start placeholder and the screen inside the rounded corners */
+  overflow: hidden;
 }
 
 /* Like the emulator card: only the heading is padded, the screenshots go

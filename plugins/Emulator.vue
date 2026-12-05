@@ -5,14 +5,11 @@
 -->
 <template>
   <div>
-    <div v-show="loading == 0" @click="start()">
-      <center>
-        <i class="pi pi-play" style="font-size: 5rem"></i> <br />
-        <h4>Click here to start the emulation</h4>
-        <br />
-        <br />
-      </center>
-    </div>
+    <EmulatorStart
+      v-show="loading == 0"
+      :gameData="gameData"
+      @start="start()"
+    />
 
     <div
       ref="gamediv"
