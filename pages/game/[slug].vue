@@ -192,38 +192,17 @@ useHead({
       <br />
       <div class="card mb-0" v-if="!touchEnabled || game.platform == 'GBA'">
         <h3>Controls</h3>
+        <!-- GB, GBC and NES share the same keys, GBA has its own; the header
+             names the console -->
         <DataTable
-          v-if="game.platform == 'GBA'"
-          :value="controls_gba"
+          :value="game.platform == 'GBA' ? controls_gba : controls"
           responsiveLayout="scroll"
         >
-          <Column field="gb" header="Game Boy Advance"
-            ><template #body="slotProps"
-              ><Chip :class="buttonClass[slotProps.data.gb]">{{
-                slotProps.data.gb
-              }}</Chip></template
-            ></Column
-          >
-          <Column field="kb" header="Keyboard"
-            ><template #body="slotProps">{{
-              slotProps.data.kb
-            }}</template></Column
-          >
-        </DataTable>
-        <DataTable v-else :value="controls" responsiveLayout="scroll">
-          <!-- GB, GBC and NES share the same keys, the header names the console -->
           <Column field="gb" :header="platformName"
             ><template #body="slotProps"
-              ><Chip :class="buttonClass[slotProps.data.gb]">{{
-                slotProps.data.gb
-              }}</Chip></template
-            ></Column
-          >
-          <Column field="kb" header="Keyboard"
-            ><template #body="slotProps">{{
-              slotProps.data.kb
-            }}</template></Column
-          >
+              ><ControlButton :button="slotProps.data.gb" /></template
+          ></Column>
+          <Column field="kb" header="Keyboard"></Column>
         </DataTable>
       </div>
     </div>
@@ -458,26 +437,19 @@ export default {
     return {
       touchEnabled: false,
       display: false,
-      buttonClass: {
-        A: "ab-button",
-        B: "ab-button",
-        Start: "ss-button",
-        Select: "ss-button",
-        "← ↑ → ↓": "arrows",
-      },
       controls: [
         { gb: "A", kb: "X" },
         { gb: "B", kb: "Z" },
         { gb: "Start", kb: "Enter" },
         { gb: "Select", kb: "Tab" },
-        { gb: "← ↑ → ↓", kb: "← ↑ → ↓" },
+        { gb: "D-pad", kb: "← ↑ → ↓" },
       ],
       controls_gba: [
         { gb: "A", kb: "X" },
         { gb: "B", kb: "Z" },
         { gb: "Start", kb: "Enter" },
         { gb: "Select", kb: "Backspace" },
-        { gb: "← ↑ → ↓", kb: "← ↑ → ↓" },
+        { gb: "D-pad", kb: "← ↑ → ↓" },
         { gb: "L", kb: "A" },
         { gb: "R", kb: "S" },
       ],
@@ -583,19 +555,6 @@ td.value-title.devtoolinfo {
 }
 .value-title {
   font-weight: 600;
-}
-.ab-button {
-  font-size: 1.25rem !important;
-  font-weight: 500 !important;
-  background-color: #781641 !important;
-  padding: 0 0.4rem !important;
-}
-.ss-button {
-  background: radial-gradient(#7a6c73, #948994) !important;
-}
-
-.arrows {
-  background-color: #010202 !important;
 }
 
 .gametitle {
