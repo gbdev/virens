@@ -4,10 +4,6 @@
 
 Experimental Homebrew Hub frontend in Nuxt 3, consuming the new [Homebrew Hub API](https://github.com/gbdev/homebrewhub/).
 
-The GB/GBC emulation is powered by the [binjgb](https://github.com/binji/binjgb) emulator, running in the browser via WebAssembly. The GBA emulation is provided in a similar fashion by [mGBA](https://mgba.io/), through the WebAssembly build of [thenick775's fork](https://github.com/thenick775/mgba/tree/feature/wasm) (v2.7.1), vendored in `public/mgba`. To update it, build a release of the fork (see `src/platform/wasm` there) and copy `mgba.wrapper.js`, `mgba.js`, `mgba.wasm` and `mgba.data` from the build to `public/mgba`.
-
-mGBA runs on threads, so pages must be served cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`): the dev server does this (see `nuxt.config.ts`), in production it's set in front of GitHub Pages. Isolated pages can only embed cross-origin resources that allow it, so servers we load images and scripts from must send `Cross-Origin-Resource-Policy: cross-origin`.
-
 The UI component library used is [PrimeVue](https://www.primefaces.org/primevue).
 
 ## Setup
@@ -34,6 +30,16 @@ If you're running the backend server locally, with the provided compose setup:
 BASE_API_URL=http://localhost:8081 yarn dev
 ```
 
+The backend's nginx must send `Cross-Origin-Resource-Policy: cross-origin` on `/static`, or the pages, being cross-origin isolated, won't show its images.
+
+Browsers only isolate pages served over https or from `localhost`: opened from another device through its network address, the dev server works but can't run GBA games.
+
+## Emulators
+
+The GB/GBC emulation is powered by the [binjgb](https://github.com/binji/binjgb) emulator, running in the browser via WebAssembly. The GBA emulation is provided in a similar fashion by [mGBA](https://mgba.io/), through the WebAssembly build of [thenick775's fork](https://github.com/thenick775/mgba/tree/feature/wasm) (v2.7.1), vendored in `public/mgba`. To update it, build a release of the fork (see `src/platform/wasm` there) and copy `mgba.wrapper.js`, `mgba.js`, `mgba.wasm` and `mgba.data` from the build to `public/mgba`.
+
+mGBA runs on threads, so pages must be served cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`): the dev server does this (see `nuxt.config.ts`), in production Cloudflare does (see [Deploy](#deploy)). Isolated pages can only embed cross-origin resources that allow it, so servers we load images and scripts from must send `Cross-Origin-Resource-Policy: cross-origin`, and files from other sites (logos, badges) must be copied into `public/` rather than linked.
+
 ## Production
 
 Build the application for production:
@@ -57,6 +63,11 @@ Deployment to [hh.gbdev.io](https://hh.gbdev.io) is handled by a GitHub Action:
 - Every time there's a push to the `master` branch, the [deploy.yml](https://github.com/gbdev/virens/blob/master/.github/workflows/deploy.yml) GitHub Action gets triggered, running `npm run build` and uploading the result build in the `gh-pages` branch of this repository which in turns gets served by GitHub Pages;
 - A "CNAME" file is in the build directory, containing "hh.gbdev.io";
 - A '.nojekyll' file is needed to allow the `_nuxt` folder to be statically served (otherwise ignored by a standard Jekyll build).
+
+GitHub Pages can't set headers, so the ones the GBA emulator needs come from Cloudflare, in front of it, with two Response Header Transform Rules in the `gbdev.io` zone:
+
+- `http.host eq "hh.gbdev.io"`: set `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, on every response (mGBA's thread workers, `/mgba/mgba.js`, need them too);
+- `http.host eq "hh3.gbdev.io" and starts_with(http.request.uri.path, "/static/")`: set `Cross-Origin-Resource-Policy: cross-origin`, so the pages can show the API's images and load its ROMs.
 
 ## Acknowledgements
 
