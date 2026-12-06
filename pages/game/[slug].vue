@@ -2,6 +2,7 @@
   The main game view. Fetches metadata about the entry and renders the game details. Loads the Emulator component passing game data to it.
 -->
 <script setup>
+import { useConnectedGamepads, gamepadLabel } from "~/composables/gamepad.js";
 const route = useRoute();
 const config = useRuntimeConfig().public;
 
@@ -101,6 +102,10 @@ const romFile =
 
 // Some entries ship no ROM at all (e.g. only a link to an external download)
 const hasRom = !!romFile;
+
+// Connected gamepads: named in the Controls card, which then gets a column
+// with the first one's buttons
+const gamepads = useConnectedGamepads();
 
 // On phones and tablets the top bar names the game (see topbar.vue)
 const topbarGame = useState("topbarGame", () => null);
@@ -203,7 +208,31 @@ useHead({
               ><ControlButton :button="slotProps.data.gb" /></template
           ></Column>
           <Column field="kb" header="Keyboard"></Column>
+          <Column
+            v-if="gamepads.length && game.platform != 'NES'"
+            header="Gamepad"
+            ><template #body="slotProps">{{
+              gamepadLabel(gamepads[0].family, slotProps.data.gb)
+            }}</template></Column
+          >
         </DataTable>
+        <!-- Gamepads (the NES player doesn't read them): connected ones by
+             name, otherwise how to connect one -->
+        <p
+          v-if="game.platform != 'NES'"
+          :class="['gamepad-note', { connected: gamepads.length }]"
+          aria-live="polite"
+        >
+          <template v-if="gamepads.length">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            {{ gamepads.map((gamepad) => gamepad.name).join(", ") }}
+            connected
+          </template>
+          <template v-else>
+            <i class="pi pi-info-circle" aria-hidden="true"></i>
+            Gamepads are supported: press a button on yours to connect it.
+          </template>
+        </p>
       </div>
     </div>
     <div
@@ -641,6 +670,21 @@ td.value-title.devtoolinfo {
 .no-rom {
   font-size: 0.9rem;
   color: var(--text-color-secondary);
+}
+
+/* Last in its card: cards leave the bottom space to their content (see
+   app.vue), match the top padding */
+.gamepad-note {
+  margin: 1rem 0 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
+}
+.gamepad-note .pi {
+  margin-right: 0.35rem;
+}
+.gamepad-note.connected {
+  color: var(--primary-color);
+  font-weight: 600;
 }
 
 .emulator-card {

@@ -74,6 +74,8 @@
   </Teleport>
 </template>
 <script>
+import { updateGamepadButtons } from "../composables/gamepad.js";
+
 // The mGBA build (thenick775/mgba, npm @thenick775/mgba-wasm), served as is
 // from public/mgba: it finds its .wasm, .data and thread workers next to it.
 // It runs on threads, so the page must be cross-origin isolated (see the
@@ -169,6 +171,16 @@ export default {
     keyHidesJoypad: function (event) {
       if (GBA_KEYS.has(event.code)) this.touchControls = false;
     },
+    // Every frame, press and release what changed on the gamepads
+    pollGamepads: function () {
+      if (!this.module) return;
+      this.gamepadHeld = updateGamepadButtons(this.gamepadHeld, (name, down) =>
+        down ? this.module.buttonPress(name) : this.module.buttonUnpress(name),
+      );
+      // Playing with a gamepad: hide the on-screen joypad, as a key does
+      if (this.gamepadHeld.size) this.touchControls = false;
+      this.gamepadFrame = requestAnimationFrame(this.pollGamepads);
+    },
     touchShowsJoypad: function () {
       this.touchControls = true;
     },
@@ -206,11 +218,14 @@ export default {
       module.setVolume(this.volume);
       this.loading = 2;
       this.touchControls = "ontouchstart" in document.documentElement;
+      this.gamepadHeld = new Set();
+      this.pollGamepads();
       window.addEventListener("keydown", this.keyHidesJoypad);
       window.addEventListener("touchstart", this.touchShowsJoypad);
     },
     // Stop the game, then the emulator with its threads and audio
     stop: function () {
+      cancelAnimationFrame(this.gamepadFrame);
       const module = this.module;
       if (!module) return;
       this.module = null;
