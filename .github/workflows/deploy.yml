@@ -21,9 +21,9 @@ jobs:
           path: virens
 
       - name: Install NodeJS
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
-          node-version: "18.x"
+          node-version: "24.x"
 
       - name: Install requirements
         run: yarn
@@ -32,6 +32,9 @@ jobs:
       - name: Run Vue build
         run: BASE_API_URL=https://hh3.gbdev.io yarn generate --force
         working-directory: virens/
+        env:
+          # Prerendering every game page needs more than Node's default heap
+          NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Store final build
         uses: actions/upload-pages-artifact@v3
