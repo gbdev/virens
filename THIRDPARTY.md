@@ -55,6 +55,7 @@ THE SOFTWARE.
 ## mgba
 
 (c) Vicki Pfau and mgba contributors. https://github.com/mgba-emu/mgba
+WebAssembly build: https://github.com/thenick775/mgba (feature/wasm), v2.7.1
 
 ```
 Mozilla Public License Version 2.0

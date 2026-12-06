@@ -2,6 +2,11 @@ const { __dirname } = createCommonJS(import.meta.url);
 import { resolve } from "path";
 import { createCommonJS } from "mlly";
 
+const crossOriginIsolation = {
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Embedder-Policy": "require-corp",
+};
+
 // https://v3.nuxtjs.org/api/configuration/nuxt.config
 export default defineNuxtConfig({
   modules: ["~/modules/sitemap"],
@@ -21,6 +26,16 @@ export default defineNuxtConfig({
   ],
   build: {
     transpile: ["primevue"],
+  },
+  // The GBA emulator (mGBA) runs on threads, which browsers only allow on
+  // cross-origin isolated pages. Set the headers on the pages (routeRules)
+  // and, in development, on the files Vite serves, mGBA's thread workers
+  // among them. The static build (GitHub Pages) needs them set in front of it
+  routeRules: {
+    "/**": { headers: crossOriginIsolation },
+  },
+  vite: {
+    server: { headers: crossOriginIsolation },
   },
   nitro: {
     prerender: {

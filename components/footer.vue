@@ -25,7 +25,7 @@
     <a href="https://osuosl.org" target="_blank">
       <img
         class="osl-badge"
-        src="https://osuosl.org/images/osllogo-white_0.png"
+        src="/imgs/osuosl-logo-white.png"
         alt="Oregon State University Open Source Lab"
       />
     </a>

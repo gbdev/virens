@@ -1,6 +1,6 @@
 <!--
-  GBA Emulator component. Fetches the game ROM Blob and fires up the WASM 
-  build of the mGBA emulator.
+  GBA Emulator component. Fetches the game ROM and fires up the WASM build
+  of the mGBA emulator.
 -->
 <template>
   <div style="text-align: center" v-if="loading == 1">
@@ -74,7 +74,26 @@
   </Teleport>
 </template>
 <script>
-import mGBA from "../mgba.js";
+// The mGBA build (thenick775/mgba, npm @thenick775/mgba-wasm), served as is
+// from public/mgba: it finds its .wasm, .data and thread workers next to it.
+// It runs on threads, so the page must be cross-origin isolated (see the
+// headers in nuxt.config.ts)
+const MGBA_URL = "/mgba/mgba.wrapper.js";
+
+// quitMgba() doesn't end mGBA's thread workers (its main loop keeps the
+// runtime alive) and they aren't reachable from outside: note them as
+// they're made, to terminate them when leaving
+const mgbaWorkers = new Set();
+function trackMgbaWorkers() {
+  if (window.Worker.mgbaTracked) return;
+  window.Worker = class extends window.Worker {
+    static mgbaTracked = true;
+    constructor(url, options) {
+      super(url, options);
+      if (String(url).includes("/mgba/")) mgbaWorkers.add(this);
+    }
+  };
+}
 
 // Keys mGBA plays with: pressing one hides the on-screen joypad
 const GBA_KEYS = new Set([
@@ -90,6 +109,32 @@ const GBA_KEYS = new Set([
   "Backspace",
 ]);
 
+// mGBA sizes the canvas to the game's resolution times devicePixelRatio,
+// then draws the game at a whole multiple of it, centered: at a fractional
+// ratio (page zoom, 125%/150% display scaling) that leaves black margins
+// around a smaller game. It reads the ratio when loading the game, so round
+// it up while it does: the canvas is then an exact multiple of the game,
+// filled, and the browser scales it to the page as for the other players
+function loadWithWholePixelRatio(load) {
+  const ratio = window.devicePixelRatio || 1;
+  if (Number.isInteger(ratio)) return load();
+  const descriptor = Object.getOwnPropertyDescriptor(
+    window,
+    "devicePixelRatio",
+  );
+  Object.defineProperty(window, "devicePixelRatio", {
+    value: Math.ceil(ratio),
+    configurable: true,
+  });
+  try {
+    return load();
+  } finally {
+    if (descriptor)
+      Object.defineProperty(window, "devicePixelRatio", descriptor);
+    else delete window.devicePixelRatio;
+  }
+}
+
 export default {
   name: "Medusa",
   props: {
@@ -98,19 +143,8 @@ export default {
     romEndpoint: String,
   },
   setup() {
-    const gamediv = ref(null);
     const gamecanvas = ref(null);
-    const config = useRuntimeConfig().public;
-    // Before the component is mounted, the value
-    // of the ref is `null` which is the default
-    // value we've specified above.
-    return {
-      // It is important to return the ref,
-      // otherwise it won't work.
-      gamediv,
-      gamecanvas,
-      config,
-    };
+    return { gamecanvas };
   },
   data() {
     return {
@@ -124,9 +158,6 @@ export default {
       // screen, unset by a key, set again by a touch
       touchControls: false,
     };
-  },
-  mounted: function () {
-    //this.start();
   },
   unmounted: function () {
     this.left = true;
@@ -144,67 +175,54 @@ export default {
     // A button of the on-screen joypad went down or up
     touchButton: function (name, down) {
       if (this.loading != 2) return;
-      window.Module[(down ? "_pressKey" : "_releaseKey") + name]();
+      if (down) this.module.buttonPress(name);
+      else this.module.buttonUnpress(name);
     },
-    // mGBA has no way to quit: when leaving the page, stop its main loop and
-    // close the audio context it made, or the game keeps running and playing
+    start: async function () {
+      if (this.started) return;
+      this.started = true;
+      trackMgbaWorkers();
+
+      const [rom, { default: mGBA }] = await Promise.all([
+        fetch(this.romEndpoint).then((response) => response.arrayBuffer()),
+        import(/* @vite-ignore */ MGBA_URL),
+      ]);
+      // Left the page while the ROM was downloading
+      if (this.left) return;
+      this.loading = 1;
+
+      const module = await mGBA({ canvas: this.gamecanvas });
+      this.module = module;
+      await module.FSInit();
+      // Left the page while the emulator was loading
+      if (this.left) {
+        this.stop();
+        return;
+      }
+
+      const romPath = module.filePaths().gamePath + "/game.gba";
+      module.FS.writeFile(romPath, new Uint8Array(rom));
+      loadWithWholePixelRatio(() => module.loadGame(romPath));
+      module.setVolume(this.volume);
+      this.loading = 2;
+      this.touchControls = "ontouchstart" in document.documentElement;
+      window.addEventListener("keydown", this.keyHidesJoypad);
+      window.addEventListener("touchstart", this.touchShowsJoypad);
+    },
+    // Stop the game, then the emulator with its threads and audio
     stop: function () {
       const module = this.module;
       if (!module) return;
       this.module = null;
-      if (module.pauseMainLoop) module.pauseMainLoop();
-      const audioContext = module.SDL2?.audioContext;
-      if (audioContext && audioContext.state != "closed") audioContext.close();
-    },
-    unmute: function () {
-      window.Module._unmute();
-    },
-    start: function () {
-      if (this.started == true) {
-        return;
+      module.quitGame();
+      try {
+        module.quitMgba();
+      } catch (e) {
+        // Exiting the runtime throws to unwind the stack
+        if (e?.name != "ExitStatus") throw e;
       }
-      this.started = true;
-      window.vm = this;
-      window.Module = {
-        canvas: window.vm.gamecanvas,
-      };
-
-      fetch(this.romEndpoint).then((response) => {
-        let gameblob = response.blob().then((blob) => {
-          // Left the page while the ROM was downloading
-          if (this.left) return;
-          this.loading = 1;
-          const module = window.Module;
-          mGBA(module).then(() => {
-            this.module = module;
-            // Left the page while the emulator was loading. This runs before
-            // mGBA's main() starts the main loop, so stop once it has
-            if (this.left) {
-              setTimeout(() => this.stop());
-              return;
-            }
-            window.Module.FS.mkdir("/hh-gba-data");
-            window.Module.FS.mount(
-              window.Module.FS.filesystems.IDBFS,
-              {},
-              "/hh-gba-data",
-            );
-
-            blob.arrayBuffer().then((data) => {
-              window.Module.FS.writeFile(
-                "/hh-gba-data/game.gba",
-                new Uint8Array(data),
-              );
-              window.Module.loadFile("/hh-gba-data/game.gba");
-              this.loading = 2;
-              window.Module._setVolume(this.volume);
-              this.touchControls = "ontouchstart" in document.documentElement;
-              window.addEventListener("keydown", this.keyHidesJoypad);
-              window.addEventListener("touchstart", this.touchShowsJoypad);
-            });
-          });
-        });
-      });
+      for (const worker of mgbaWorkers) worker.terminate();
+      mgbaWorkers.clear();
     },
     togglemute: function () {
       if (this.mute) {
@@ -225,9 +243,7 @@ export default {
   watch: {
     // The slider and the mute button both change the volume
     volume: function (volume) {
-      if (this.loading == 2) {
-        window.Module._setVolume(volume);
-      }
+      if (this.loading == 2) this.module.setVolume(volume);
     },
   },
 };

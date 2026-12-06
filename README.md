@@ -4,7 +4,9 @@
 
 Experimental Homebrew Hub frontend in Nuxt 3, consuming the new [Homebrew Hub API](https://github.com/gbdev/homebrewhub/).
 
-The GB/GBC emulation is powered by the [binjgb](https://github.com/binji/binjgb) emulator, running in the browser via WebAssembly. The GBA emulation is provided in a similar fashion by [mGBA](https://mgba.io/).
+The GB/GBC emulation is powered by the [binjgb](https://github.com/binji/binjgb) emulator, running in the browser via WebAssembly. The GBA emulation is provided in a similar fashion by [mGBA](https://mgba.io/), through the WebAssembly build of [thenick775's fork](https://github.com/thenick775/mgba/tree/feature/wasm) (v2.7.1), vendored in `public/mgba`. To update it, build a release of the fork (see `src/platform/wasm` there) and copy `mgba.wrapper.js`, `mgba.js`, `mgba.wasm` and `mgba.data` from the build to `public/mgba`.
+
+mGBA runs on threads, so pages must be served cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`): the dev server does this (see `nuxt.config.ts`), in production it's set in front of GitHub Pages. Isolated pages can only embed cross-origin resources that allow it, so servers we load images and scripts from must send `Cross-Origin-Resource-Policy: cross-origin`.
 
 The UI component library used is [PrimeVue](https://www.primefaces.org/primevue).
 
