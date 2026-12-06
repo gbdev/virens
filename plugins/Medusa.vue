@@ -129,8 +129,10 @@ export default {
     //this.start();
   },
   unmounted: function () {
+    this.left = true;
     window.removeEventListener("keydown", this.keyHidesJoypad);
     window.removeEventListener("touchstart", this.touchShowsJoypad);
+    this.stop();
   },
   methods: {
     keyHidesJoypad: function (event) {
@@ -143,6 +145,16 @@ export default {
     touchButton: function (name, down) {
       if (this.loading != 2) return;
       window.Module[(down ? "_pressKey" : "_releaseKey") + name]();
+    },
+    // mGBA has no way to quit: when leaving the page, stop its main loop and
+    // close the audio context it made, or the game keeps running and playing
+    stop: function () {
+      const module = this.module;
+      if (!module) return;
+      this.module = null;
+      if (module.pauseMainLoop) module.pauseMainLoop();
+      const audioContext = module.SDL2?.audioContext;
+      if (audioContext && audioContext.state != "closed") audioContext.close();
     },
     unmute: function () {
       window.Module._unmute();
@@ -159,8 +171,18 @@ export default {
 
       fetch(this.romEndpoint).then((response) => {
         let gameblob = response.blob().then((blob) => {
+          // Left the page while the ROM was downloading
+          if (this.left) return;
           this.loading = 1;
-          mGBA(window.Module).then(() => {
+          const module = window.Module;
+          mGBA(module).then(() => {
+            this.module = module;
+            // Left the page while the emulator was loading. This runs before
+            // mGBA's main() starts the main loop, so stop once it has
+            if (this.left) {
+              setTimeout(() => this.stop());
+              return;
+            }
             window.Module.FS.mkdir("/hh-gba-data");
             window.Module.FS.mount(
               window.Module.FS.filesystems.IDBFS,
