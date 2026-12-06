@@ -117,7 +117,8 @@ import Binjgb from "../binjgb.js";
 import { updateGamepadButtons } from "../composables/gamepad.js";
 
 let emulator = null;
-const binjgbPromise = Binjgb();
+// binjgb looks for its .wasm next to the page: it's served from /js
+const binjgbPromise = Binjgb({ locateFile: (path) => "/js/" + path });
 
 const $ = document.querySelector.bind(document);
 

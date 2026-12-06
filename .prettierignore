@@ -1,2 +1,3 @@
-# mGBA build, vendored as released (see README)
+# Emulator builds, vendored as built (see README)
 public/mgba/
+binjgb.js
