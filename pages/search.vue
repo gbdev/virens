@@ -221,7 +221,7 @@ export default {
     resultsTitle: function () {
       if (this.failed) return "Results";
       if (this.entries == null) return "Loading…";
-      return `${this.entries.length} Results`;
+      return `${this.entries.length} ${this.entries.length == 1 ? "Result" : "Results"}`;
     },
     sortedEntries: function () {
       const { code } = this.selectedSort;
