@@ -127,7 +127,7 @@ export default {
 }
 .icon-widget {
   width: 105px;
-  color: #8dd0ff;
+  color: var(--primary-color);
   transform: rotate(15deg);
   position: relative;
   float: right;

@@ -34,6 +34,17 @@ The backend's nginx must send `Cross-Origin-Resource-Policy: cross-origin` on `/
 
 Browsers only isolate pages served over https or from `localhost`: opened from another device through its network address, the dev server works but can't run GBA games.
 
+## Themes
+
+The site follows the system's light or dark setting, unless the visitor picks one with the switcher in the top bar. Everything about how it looks is in `assets/styles/themes`:
+
+- `dark.css` and `light.css`: one theme each, only a list of CSS variables under `:root[data-theme="..."]`;
+- `palette.css`: variables shared by every theme (fonts, spacing, the named color scales);
+- `primevue.css`: the PrimeVue components, styled through those variables;
+- `index.css`: loads them all.
+
+Components should use the variables rather than literal colors, except for things that look the same in every theme (console badges, the touch joypad). `composables/theme.js` sets `data-theme` on the page and remembers the visitor's choice. To add a theme, copy one of the two files, change its selector and values, import it in `index.css`, and add its name to `composables/theme.js` and its icon to `components/theme-switcher.vue`.
+
 ## Emulators
 
 The GB/GBC emulation is powered by the [binjgb](https://github.com/binji/binjgb) emulator, running in the browser via WebAssembly, built from its `666cb0c` commit. To update it, build it with Emscripten (`make wasm` there, see its README), copy `out/Wasm/binjgb.wasm` to `public/js` and `out/Wasm/binjgb.js` to the root, and add `export default Binjgb;` at the end of the latter. The GBA emulation is provided in a similar fashion by [mGBA](https://mgba.io/), through the WebAssembly build of [thenick775's fork](https://github.com/thenick775/mgba/tree/feature/wasm) (v2.7.1), vendored in `public/mgba`. To update it, build a release of the fork (see `src/platform/wasm` there) and copy `mgba.wrapper.js`, `mgba.js`, `mgba.wasm` and `mgba.data` from the build to `public/mgba`.

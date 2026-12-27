@@ -64,6 +64,7 @@
           >Submit new game</a
         >
       </li>
+      <li><ThemeSwitcher /></li>
     </ul>
   </div>
 </template>
@@ -278,7 +279,7 @@ function linkClass(href) {
   display: block;
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--surface-900) 75%, transparent);
   font-family: "Schibsted Grotesk", var(--font-family);
   font-size: 1.15rem;
   font-weight: 500;
@@ -290,12 +291,12 @@ function linkClass(href) {
 }
 
 .nav-link:hover {
-  color: #ffffff;
+  color: var(--surface-900);
   background-color: var(--surface-hover);
 }
 
 .nav-link.active {
-  color: #ffffff;
+  color: var(--surface-900);
 }
 
 /* Underline marking the current page */
@@ -315,6 +316,15 @@ function linkClass(href) {
   height: 1.25rem;
   margin: 0 0.5rem;
   background-color: var(--surface-border);
+}
+
+@media (min-width: 992px) and (max-width: 1150px) {
+  .nav-link {
+    padding: 0.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.05rem;
+    white-space: nowrap;
+  }
 }
 
 /* Mobile dropdown: stacked links, dividers become horizontal rules */

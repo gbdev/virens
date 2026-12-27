@@ -39,6 +39,7 @@ export default {
 <style>
 .osl-badge {
   width: 150px;
+  filter: var(--white-logo-filter);
   margin-top: 0px;
 }
 .break {

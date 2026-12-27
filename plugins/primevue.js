@@ -24,7 +24,7 @@ import Chart from "primevue/chart";
 import Galleria from "primevue/galleria";
 
 import "../assets/styles/layout.scss";
-import "../assets/styles/themes/dark-bs.css";
+import "../assets/styles/themes/index.css";
 
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.use(PrimeVue, { ripple: true });

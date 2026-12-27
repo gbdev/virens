@@ -2,6 +2,7 @@
 <script setup>
 useHead({
   htmlAttrs: { lang: "en" },
+  script: [{ innerHTML: THEME_INIT_SCRIPT }],
   link: [
     { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
     { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },

@@ -560,7 +560,8 @@ export default {
     linear-gradient(101deg, #9bbc0f, #447144);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
+  color: var(--surface-900);
 }
 :deep(.p-selectbutton .p-button:nth-child(2).p-highlight) {
   border: solid 2px transparent;
@@ -571,7 +572,8 @@ export default {
     linear-gradient(101deg, #6d6b9e, #9a2257);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
+  color: var(--surface-900);
 }
 :deep(.p-selectbutton .p-button:nth-child(3).p-highlight) {
   border: solid 2px transparent;
@@ -582,7 +584,8 @@ export default {
     linear-gradient(101deg, #5e48ff, #1e00ff);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
+  color: var(--surface-900);
 }
 :deep(.p-selectbutton .p-button:nth-child(4).p-highlight) {
   border: solid 2px red;

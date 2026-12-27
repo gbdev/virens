@@ -64,7 +64,7 @@ defineProps({
   font-weight: 600;
   letter-spacing: 0.1rem;
   text-transform: uppercase;
-  color: #c9c9d1;
+  color: var(--control-label-color);
 }
 .ss-dot {
   width: 1rem;
@@ -81,7 +81,7 @@ defineProps({
   justify-content: center;
   width: 3.5rem;
   height: 1.6rem;
-  background: #7a7a7a;
+  background: #6a6a6a;
   color: #f0f0f0;
   font-weight: 600;
   border-radius: 0.3rem;
@@ -97,6 +97,7 @@ defineProps({
   font-size: 1.25rem !important;
   font-weight: 500 !important;
   background-color: #781641 !important;
+  color: rgba(255, 255, 255, 0.87) !important;
   padding: 0 0.4rem !important;
 }
 </style>

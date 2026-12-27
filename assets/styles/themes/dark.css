@@ -1,0 +1,80 @@
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --text-color: rgba(255, 255, 255, 0.87);
+  --text-color-secondary: rgba(255, 255, 255, 0.6);
+
+  --surface-ground: #20262e;
+  --surface-section: #20262e;
+  --surface-card: #2a323d;
+  --surface-overlay: #2a323d;
+  --surface-raised: #343e4d;
+  --surface-border: #3f4b5b;
+  --input-border: #76869b;
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --surface-stripe: rgba(255, 255, 255, 0.02);
+
+  --surface-a: #2a323d;
+  --surface-b: #20262e;
+  --surface-c: rgba(255, 255, 255, 0.04);
+  --surface-d: #3f4b5b;
+  --surface-e: #2a323d;
+  --surface-f: #2a323d;
+
+  --primary-color: #8dd0ff;
+  --primary-color-hover: #56bdff;
+  --primary-color-active: #1dadff;
+  --primary-color-text: #151515;
+
+  --secondary-color: #6c757d;
+  --secondary-color-hover: #5a6268;
+  --secondary-color-active: #545b62;
+  --secondary-color-text: #ffffff;
+
+  --info-color: #7fd8e6;
+  --info-color-hover: #4cc8db;
+  --info-color-active: #26bdd3;
+  --success-color: #9fdaa8;
+  --success-color-hover: #78cc86;
+  --success-color-active: #5ac06c;
+  --warning-color: #ffe082;
+  --warning-color-hover: #ffd54f;
+  --warning-color-active: #ffca28;
+  --help-color: #b7a2e0;
+  --help-color-hover: #9a7cd4;
+  --help-color-active: #845fca;
+  --danger-color: #f19ea6;
+  --danger-color-hover: #e97984;
+  --danger-color-active: #f75965;
+
+  --highlight-bg: #476880;
+  --focus-color: #e3f3fe;
+  --maskbg: rgba(0, 0, 0, 0.4);
+
+  --control-label-color: #c9c9d1;
+  --white-logo-filter: none;
+
+  --surface-0: #20262e;
+  --surface-50: #363c43;
+  --surface-100: #4d5158;
+  --surface-200: #63676d;
+  --surface-300: #797d82;
+  --surface-400: #909397;
+  --surface-500: #a6a8ab;
+  --surface-600: #bcbec0;
+  --surface-700: #d2d4d5;
+  --surface-800: #e9e9ea;
+  --surface-900: #ffffff;
+
+  --gray-50: #e9e9ea;
+  --gray-100: #d2d4d5;
+  --gray-200: #bcbec0;
+  --gray-300: #a6a8ab;
+  --gray-400: #909397;
+  --gray-500: #797d82;
+  --gray-600: #63676d;
+  --gray-700: #4d5158;
+  --gray-800: #363c43;
+  --gray-900: #20262e;
+}

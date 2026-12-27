@@ -1,0 +1,79 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --text-color: #27323e;
+  --text-color-secondary: #5a6877;
+
+  --surface-ground: #eef2f6;
+  --surface-section: #ffffff;
+  --surface-card: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-raised: #f7f9fb;
+  --surface-border: #d3dce6;
+  --input-border: #768596;
+  --surface-hover: rgba(23, 32, 42, 0.05);
+  --surface-stripe: rgba(23, 32, 42, 0.025);
+
+  --surface-a: #ffffff;
+  --surface-b: #eef2f6;
+  --surface-c: rgba(23, 32, 42, 0.05);
+  --surface-d: #dde4ec;
+  --surface-e: #ffffff;
+  --surface-f: #ffffff;
+
+  --primary-color: #0b66ad;
+  --primary-color-hover: #09558f;
+  --primary-color-active: #074473;
+  --primary-color-text: #ffffff;
+
+  --secondary-color: #6c757d;
+  --secondary-color-hover: #5a6268;
+  --secondary-color-active: #545b62;
+  --secondary-color-text: #ffffff;
+
+  --info-color: #0e7490;
+  --info-color-hover: #0b5f76;
+  --info-color-active: #094b5d;
+  --success-color: #1a7f42;
+  --success-color-hover: #156a37;
+  --success-color-active: #10552c;
+  --warning-color: #946200;
+  --warning-color-hover: #7a5100;
+  --warning-color-active: #614000;
+  --help-color: #6f42c1;
+  --help-color-hover: #5d36a4;
+  --help-color-active: #4b2b86;
+  --danger-color: #c5303c;
+  --danger-color-hover: #a72832;
+  --danger-color-active: #892028;
+
+  --highlight-bg: #d4e8f8;
+  --focus-color: #0b66ad;
+  --maskbg: rgba(0, 0, 0, 0.4);
+
+  --control-label-color: #445262;
+  --white-logo-filter: invert(1);
+
+  --surface-0: #ffffff;
+  --surface-50: #f7f9fb;
+  --surface-100: #eef2f6;
+  --surface-200: #e2e8ef;
+  --surface-300: #cfd8e2;
+  --surface-400: #a3b0bf;
+  --surface-500: #7b8a9b;
+  --surface-600: #5c6b7c;
+  --surface-700: #445262;
+  --surface-800: #2c3845;
+  --surface-900: #17202a;
+
+  --gray-50: #f7f9fb;
+  --gray-100: #eef2f6;
+  --gray-200: #e2e8ef;
+  --gray-300: #cfd8e2;
+  --gray-400: #a3b0bf;
+  --gray-500: #7b8a9b;
+  --gray-600: #5c6b7c;
+  --gray-700: #445262;
+  --gray-800: #2c3845;
+  --gray-900: #17202a;
+}

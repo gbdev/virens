@@ -536,7 +536,8 @@ export default {
 }
 
 .open-source {
-  background-color: var(--teal-700);
+  background-color: var(--teal-800);
+  color: rgba(255, 255, 255, 0.87);
 }
 
 .typetag {
@@ -550,14 +551,17 @@ export default {
 
 .game {
   background-color: var(--blue-700);
+  color: rgba(255, 255, 255, 0.87);
 }
 
 .demo {
   background-color: var(--green-700);
+  color: rgba(255, 255, 255, 0.87);
 }
 
 .music {
   background-color: var(--purple-700);
+  color: rgba(255, 255, 255, 0.87);
 }
 
 .devtoolinfo {
@@ -645,7 +649,7 @@ td.value-title.devtoolinfo {
     linear-gradient(101deg, #9bbc0f, #447144);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
 }
 
 .NES {
@@ -681,7 +685,7 @@ td.value-title.devtoolinfo {
     linear-gradient(101deg, #5e48ff, #1e00ff);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
 }
 
 .GBC {
@@ -698,7 +702,7 @@ td.value-title.devtoolinfo {
     linear-gradient(101deg, #6d6b9e, #9a2257);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow: 2px 1000px 1px #3f4b5b inset;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
 }
 .icon {
   width: 18px;
