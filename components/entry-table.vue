@@ -123,7 +123,7 @@ const tableData = computed(() =>
         <a
           v-for="tag in data.tags || []"
           :key="tag"
-          :href="'/search?tags=' + tag"
+          :href="'/search?tags=' + encodeURIComponent(tag)"
           class="tag"
           >{{ tag }}</a
         >

@@ -285,144 +285,146 @@ usePageMeta({
           <div class="w-full">
             <h1 class="gametitle">{{ game.title }}</h1>
             <table class="info-table">
-              <tr v-if="game.platform">
-                <td class="value-title">Platform</td>
-                <td>
-                  <a :href="'/search?platform=' + game.platform">
-                    <Chip
-                      :class="game.platform + ' tag'"
-                      v-tooltip="tooltip[game.platform]"
-                      >{{
-                        {
-                          GBA: "Game Boy Advance",
-                          GB: "Game Boy",
-                          GBC: "Game Boy Color",
-                          NES: "NES",
-                        }[game.platform]
-                      }}</Chip
-                    >
-                  </a>
-                </td>
-              </tr>
-              <tr v-if="game.typetag">
-                <td class="value-title">Type</td>
-                <td>
-                  <a :href="'/search?typetag=' + game.typetag">
-                    <Chip :class="'typetag ' + game.typetag">{{
-                      game.typetag == "demo" ? "demoscene" : game.typetag
-                    }}</Chip>
-                  </a>
-                </td>
-              </tr>
-              <tr v-if="game.tags">
-                <td class="value-title">Tags</td>
-                <td>
-                  <template v-for="tag in game.tags">
-                    <a :href="'/search?tags=' + tag">
+              <tbody>
+                <tr v-if="game.platform">
+                  <td class="value-title">Platform</td>
+                  <td>
+                    <a :href="'/search?platform=' + game.platform">
                       <Chip
-                        :class="'tag ' + tag.replace(' ', '-').toLowerCase()"
-                        >{{ tag }}</Chip
-                      >&nbsp;
+                        :class="game.platform + ' tag'"
+                        v-tooltip="tooltip[game.platform]"
+                        >{{
+                          {
+                            GBA: "Game Boy Advance",
+                            GB: "Game Boy",
+                            GBC: "Game Boy Color",
+                            NES: "NES",
+                          }[game.platform]
+                        }}</Chip
+                      >
                     </a>
-                  </template>
-                </td>
-              </tr>
-              <tr v-if="developerList.length">
-                <td class="value-title">Developer</td>
-                <td>
-                  <template
-                    v-for="(dev, index) in developerList"
-                    :key="dev.name"
-                  >
-                    <a
-                      :href="
-                        '/search?developer=' + encodeURIComponent(dev.name)
-                      "
-                      >{{ dev.name }}</a
-                    >
-                    <a
-                      v-if="dev.link"
-                      :href="dev.link"
-                      target="_blank"
-                      class="developer-link"
-                      :aria-label="dev.name + '\'s website'"
-                      ><i class="pi pi-external-link" aria-hidden="true"></i
-                    ></a>
-                    <template v-if="dev.role"> ({{ dev.role }})</template>
-                    <template v-if="index < developerList.length - 1"
-                      >,
+                  </td>
+                </tr>
+                <tr v-if="game.typetag">
+                  <td class="value-title">Type</td>
+                  <td>
+                    <a :href="'/search?typetag=' + game.typetag">
+                      <Chip :class="'typetag ' + game.typetag">{{
+                        game.typetag == "demo" ? "demoscene" : game.typetag
+                      }}</Chip>
+                    </a>
+                  </td>
+                </tr>
+                <tr v-if="game.tags">
+                  <td class="value-title">Tags</td>
+                  <td>
+                    <template v-for="tag in game.tags">
+                      <a :href="'/search?tags=' + encodeURIComponent(tag)">
+                        <Chip
+                          :class="'tag ' + tag.replace(' ', '-').toLowerCase()"
+                          >{{ tag }}</Chip
+                        >&nbsp;
+                      </a>
                     </template>
-                  </template>
-                </td>
-              </tr>
-              <tr v-if="game.license">
-                <td class="value-title">License</td>
-                <td>{{ game.license }}</td>
-              </tr>
-              <tr v-if="game.gameLicense">
-                <td class="value-title">Game License</td>
-                <td>{{ game.gameLicense }}</td>
-              </tr>
-              <tr v-if="game.assetsLicense">
-                <td class="value-title">Assets License</td>
-                <td>{{ game.assetsLicense }}</td>
-              </tr>
-              <tr v-if="dateString">
-                <td class="value-title">Release Date</td>
-                <td>{{ dateString }}</td>
-              </tr>
-              <tr
-                v-if="
-                  game.devtoolinfo.musicName ||
-                  game.devtoolinfo.toolsName ||
-                  game.devtoolinfo.engineName ||
-                  game.devtoolinfo.soundfxName
-                "
-              >
-                <td class="value-title devtoolinfo">
-                  Developed with<Button
-                    @click="display = true"
-                    icon="pi pi-question-circle"
-                    class="p-button-text"
-                    style="padding: 0px"
-                  />
-                  &nbsp;
-                </td>
-                <td class="devtoolinfo">
-                  <span v-if="game.devtoolinfo.engineName">
-                    {{ game.devtoolinfo.engineName }}
-                    {{ game.devtoolinfo.engineVersion }} (Engine)
-                  </span>
-                  <div v-else>
-                    <span v-if="game.devtoolinfo.musicName">
-                      {{ game.devtoolinfo.musicName }}
-                      {{ game.devtoolinfo.musicVersion }} (Music)
+                  </td>
+                </tr>
+                <tr v-if="developerList.length">
+                  <td class="value-title">Developer</td>
+                  <td>
+                    <template
+                      v-for="(dev, index) in developerList"
+                      :key="dev.name"
+                    >
+                      <a
+                        :href="
+                          '/search?developer=' + encodeURIComponent(dev.name)
+                        "
+                        >{{ dev.name }}</a
+                      >
+                      <a
+                        v-if="dev.link"
+                        :href="dev.link"
+                        target="_blank"
+                        class="developer-link"
+                        :aria-label="dev.name + '\'s website'"
+                        ><i class="pi pi-external-link" aria-hidden="true"></i
+                      ></a>
+                      <template v-if="dev.role"> ({{ dev.role }})</template>
+                      <template v-if="index < developerList.length - 1"
+                        >,
+                      </template>
+                    </template>
+                  </td>
+                </tr>
+                <tr v-if="game.license">
+                  <td class="value-title">License</td>
+                  <td>{{ game.license }}</td>
+                </tr>
+                <tr v-if="game.gameLicense">
+                  <td class="value-title">Game License</td>
+                  <td>{{ game.gameLicense }}</td>
+                </tr>
+                <tr v-if="game.assetsLicense">
+                  <td class="value-title">Assets License</td>
+                  <td>{{ game.assetsLicense }}</td>
+                </tr>
+                <tr v-if="dateString">
+                  <td class="value-title">Release Date</td>
+                  <td>{{ dateString }}</td>
+                </tr>
+                <tr
+                  v-if="
+                    game.devtoolinfo.musicName ||
+                    game.devtoolinfo.toolsName ||
+                    game.devtoolinfo.engineName ||
+                    game.devtoolinfo.soundfxName
+                  "
+                >
+                  <td class="value-title devtoolinfo">
+                    Developed with<Button
+                      @click="display = true"
+                      icon="pi pi-question-circle"
+                      class="p-button-text"
+                      style="padding: 0px"
+                    />
+                    &nbsp;
+                  </td>
+                  <td class="devtoolinfo">
+                    <span v-if="game.devtoolinfo.engineName">
+                      {{ game.devtoolinfo.engineName }}
+                      {{ game.devtoolinfo.engineVersion }} (Engine)
                     </span>
-                    <span v-if="game.devtoolinfo.toolsName">
-                      {{ game.devtoolinfo.toolsName }}
-                      {{ game.devtoolinfo.toolsVersion }} (Toolchains)
-                    </span>
-
-                    <span v-if="game.devtoolinfo.soundfxName">
-                      {{ game.devtoolinfo.soundfxName }}
-                      {{ game.devtoolinfo.soundfxVersion }} (Sound FX)
-                    </span>
-                  </div>
-                </td>
-              </tr>
-              <tr v-if="otherFiles.length">
-                <td class="value-title other-files-title">Other files</td>
-                <td>
-                  <ul class="other-files">
-                    <li v-for="file in otherFiles" :key="file.url">
-                      <a :href="file.url">{{ file.name }}</a>
-                      <span v-if="file.description" class="file-description">
-                        {{ file.description }}
+                    <div v-else>
+                      <span v-if="game.devtoolinfo.musicName">
+                        {{ game.devtoolinfo.musicName }}
+                        {{ game.devtoolinfo.musicVersion }} (Music)
                       </span>
-                    </li>
-                  </ul>
-                </td>
-              </tr>
+                      <span v-if="game.devtoolinfo.toolsName">
+                        {{ game.devtoolinfo.toolsName }}
+                        {{ game.devtoolinfo.toolsVersion }} (Toolchains)
+                      </span>
+
+                      <span v-if="game.devtoolinfo.soundfxName">
+                        {{ game.devtoolinfo.soundfxName }}
+                        {{ game.devtoolinfo.soundfxVersion }} (Sound FX)
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-if="otherFiles.length">
+                  <td class="value-title other-files-title">Other files</td>
+                  <td>
+                    <ul class="other-files">
+                      <li v-for="file in otherFiles" :key="file.url">
+                        <a :href="file.url">{{ file.name }}</a>
+                        <span v-if="file.description" class="file-description">
+                          {{ file.description }}
+                        </span>
+                      </li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
             </table>
 
             <br />

@@ -67,19 +67,21 @@ usePageMeta({
         <h3>Event</h3>
         <h1 class="eventtitle">{{ event.name }}</h1>
         <table>
-          <tr v-if="periodString">
-            <td class="value-title">Period</td>
-            <td>{{ periodString }}</td>
-          </tr>
-          <tr v-if="websiteList.length">
-            <td class="value-title">Website</td>
-            <td>
-              <template v-for="(site, index) in websiteList" :key="site">
-                <a :href="site" target="_blank">{{ site }}</a>
-                <template v-if="index < websiteList.length - 1">, </template>
-              </template>
-            </td>
-          </tr>
+          <tbody>
+            <tr v-if="periodString">
+              <td class="value-title">Period</td>
+              <td>{{ periodString }}</td>
+            </tr>
+            <tr v-if="websiteList.length">
+              <td class="value-title">Website</td>
+              <td>
+                <template v-for="(site, index) in websiteList" :key="site">
+                  <a :href="site" target="_blank">{{ site }}</a>
+                  <template v-if="index < websiteList.length - 1">, </template>
+                </template>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
       <br />
