@@ -106,14 +106,15 @@ const sections = [
 
 function isActive(href) {
   const typetag = route.query.typetag;
+  const onSearch = mounted.value && route.path === "/search";
   if (href === "/search") {
-    return route.path === "/search" && (!typetag || typetag === "all");
+    return onSearch && (!typetag || typetag === "all");
   }
   if (href === "/events") {
     return route.path === "/events" || route.path.startsWith("/event/");
   }
   const section = sections.find((item) => item.href === href);
-  return route.path === "/search" && typetag === section?.typetag;
+  return onSearch && typetag === section?.typetag;
 }
 
 function linkClass(href) {
