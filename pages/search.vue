@@ -42,8 +42,8 @@ usePageMeta({
 <template>
   <div>
     <h5>Filters</h5>
-    <div class="grid p-fluid">
-      <div class="col-12 md:col-4 xl:col-3">
+    <div class="filters">
+      <div class="filter-platform">
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon"> Platform </span>
           <SelectButton
@@ -54,7 +54,7 @@ usePageMeta({
           />
         </div>
       </div>
-      <div class="col-12 md:col-4 xl:col-2">
+      <div class="filter-type">
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon"> Type </span>
           <Dropdown
@@ -65,7 +65,7 @@ usePageMeta({
           />
         </div>
       </div>
-      <div class="col-12 md:col-3">
+      <div class="filter-tags">
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon"> Tags </span>
           <MultiSelect
@@ -80,18 +80,7 @@ usePageMeta({
           />
         </div>
       </div>
-      <div class="col-12 md:col-3 xl:col-2">
-        <div class="p-inputgroup">
-          <span class="p-inputgroup-addon"> Title </span>
-          <InputText
-            @input="onTextInput"
-            @keyup.enter="handlesearch()"
-            v-model="textQuery"
-            placeholder="Text query"
-          />
-        </div>
-      </div>
-      <div class="col-12 md:col-3 xl:col-2">
+      <div class="filter-text">
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon"> Author </span>
           <InputText
@@ -102,7 +91,18 @@ usePageMeta({
           />
         </div>
       </div>
-      <div class="col-12 lg:col-2 md:col-3">
+      <div class="filter-text">
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"> Title </span>
+          <InputText
+            @input="onTextInput"
+            @keyup.enter="handlesearch()"
+            v-model="textQuery"
+            placeholder="Text query"
+          />
+        </div>
+      </div>
+      <div class="filter-actions">
         <div class="p-inputgroup">
           <Button
             label="Reset"
@@ -119,12 +119,12 @@ usePageMeta({
         </div>
       </div>
     </div>
-    <br />
     <div :aria-busy="entries == null && !failed">
       <div class="results-header">
         <h5>{{ resultsTitle }}</h5>
         <div class="view-switcher">
           <Dropdown
+            v-if="view != 'table'"
             @change="handlesort"
             v-model="selectedSort"
             :options="sorts"
@@ -537,6 +537,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 2px;
 }
 .view-switcher {
   display: flex;
@@ -551,10 +552,54 @@ export default {
 .view-switcher .p-button.active {
   color: var(--primary-color);
 }
-/* p-fluid forces the SelectButton's buttons to flex:1, which otherwise
-   squeezes the addon label down to its min-width and truncates it. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.filter-platform,
+.filter-actions {
+  flex: none;
+}
+.filter-type {
+  flex: 0 0 13rem;
+}
+.filter-tags {
+  flex: 2 1 16rem;
+  min-width: 0;
+}
+.filter-text {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
 .p-inputgroup-addon {
   flex-shrink: 0;
+}
+.filters :deep(.p-selectbutton) {
+  display: flex;
+}
+.filters :deep(.p-selectbutton .p-button) {
+  border: 2px solid transparent;
+  padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+}
+.filters :deep(.p-multiselect),
+.filters :deep(.p-inputtext) {
+  min-width: 0;
+}
+@media (max-width: 575px) {
+  .filter-platform,
+  .filter-type,
+  .filter-tags,
+  .filter-text,
+  .filter-actions {
+    flex: 1 1 100%;
+  }
+  .filter-platform :deep(.p-selectbutton),
+  .filter-platform :deep(.p-selectbutton .p-button),
+  .filter-actions .p-button {
+    flex: 1;
+  }
 }
 
 /* Platform buttons share the same border color as their background, so
@@ -608,18 +653,15 @@ export default {
   color: var(--surface-900);
 }
 :deep(.p-selectbutton .p-button:nth-child(4).p-highlight) {
-  border: solid 2px red;
+  border: solid 2px transparent;
   background-image: linear-gradient(
       rgba(255, 255, 255, 0),
       rgba(255, 255, 255, 0)
     ),
-    linear-gradient(90deg, black, #1c1c1c);
+    linear-gradient(101deg, #ff0000, #a30000);
   background-origin: border-box;
   background-clip: content-box, border-box;
-  box-shadow:
-    0 0 4px 0 rgba(0, 0, 0, 0.5),
-    inset 0 0 2px 0 rgba(255, 255, 255, 0.3);
-  color: white;
-  text-shadow: 1px 1px 0 #000000;
+  box-shadow: 2px 1000px 1px var(--surface-d) inset;
+  color: var(--surface-900);
 }
 </style>
