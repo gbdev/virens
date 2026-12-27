@@ -14,12 +14,23 @@ usePageMeta({
       <div class="card">
         <div v-if="stats">
           <h3>Entries</h3>
-          <div class="stats-total">{{ stats.total }}</div>
+          <NuxtLink
+            to="/search"
+            class="stats-total"
+            :aria-label="`${stats.total} entries`"
+            >{{ stats.total }}</NuxtLink
+          >
           <table class="stats-table">
             <tbody>
               <tr>
-                <td class="stats-label">Open Source</td>
-                <td class="stats-value">{{ stats.tags.oss }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?tags=Open+Source" class="stats-row"
+                    ><span>Open Source</span
+                    ><span class="stats-value">{{
+                      stats.tags.oss
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
             </tbody>
           </table>
@@ -33,20 +44,44 @@ usePageMeta({
           <table v-if="stats" class="stats-table">
             <tbody>
               <tr>
-                <td class="stats-label">GB</td>
-                <td class="stats-value">{{ stats.platforms.gb }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?platform=GB" class="stats-row"
+                    ><span>GB</span
+                    ><span class="stats-value">{{
+                      stats.platforms.gb
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">GBC</td>
-                <td class="stats-value">{{ stats.platforms.gbc }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?platform=GBC" class="stats-row"
+                    ><span>GBC</span
+                    ><span class="stats-value">{{
+                      stats.platforms.gbc
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">GBA</td>
-                <td class="stats-value">{{ stats.platforms.gba }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?platform=GBA" class="stats-row"
+                    ><span>GBA</span
+                    ><span class="stats-value">{{
+                      stats.platforms.gba
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">NES</td>
-                <td class="stats-value">{{ stats.platforms.nes }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?platform=NES" class="stats-row"
+                    ><span>NES</span
+                    ><span class="stats-value">{{
+                      stats.platforms.nes
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
             </tbody>
           </table>
@@ -60,20 +95,44 @@ usePageMeta({
           <table v-if="stats" class="stats-table">
             <tbody>
               <tr>
-                <td class="stats-label">Game</td>
-                <td class="stats-value">{{ stats.typetag.game }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?typetag=game" class="stats-row"
+                    ><span>Game</span
+                    ><span class="stats-value">{{
+                      stats.typetag.game
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">Demoscene</td>
-                <td class="stats-value">{{ stats.typetag.demo }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?typetag=demo" class="stats-row"
+                    ><span>Demoscene</span
+                    ><span class="stats-value">{{
+                      stats.typetag.demo
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">Music</td>
-                <td class="stats-value">{{ stats.typetag.music }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?typetag=music" class="stats-row"
+                    ><span>Music</span
+                    ><span class="stats-value">{{
+                      stats.typetag.music
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
               <tr>
-                <td class="stats-label">Tools</td>
-                <td class="stats-value">{{ stats.typetag.tools }}</td>
+                <td colspan="2">
+                  <NuxtLink to="/search?typetag=tool" class="stats-row"
+                    ><span>Tools</span
+                    ><span class="stats-value">{{
+                      stats.typetag.tools
+                    }}</span></NuxtLink
+                  >
+                </td>
               </tr>
             </tbody>
           </table>
@@ -115,12 +174,33 @@ export default {
 .stats-table td {
   padding: 0.35rem 0;
 }
-.stats-table .stats-value {
-  text-align: right;
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+}
+.stats-row,
+.stats-total {
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.stats-row:hover,
+.stats-total:hover {
+  color: var(--primary-color);
+}
+.stats-row:focus-visible,
+.stats-total:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.stats-value {
   font-weight: 600;
   font-family: var(--font-family-mono);
 }
 .stats-total {
+  display: block;
+  width: fit-content;
   font-size: 3rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
