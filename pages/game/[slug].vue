@@ -125,6 +125,22 @@ if (hasRom) {
     romFile.filename;
 }
 
+// Everything else shipped with the entry: archives, other versions, manuals..
+const otherFiles = game.files
+  .filter((file) => file !== romFile)
+  .map((file) => ({
+    name: file.filename.split("/").pop(),
+    description: file.description,
+    url:
+      config.BASE_API_URL +
+      "/static/" +
+      game.basepath +
+      "/entries/" +
+      game.slug +
+      "/" +
+      file.filename.split("/").map(encodeURIComponent).join("/"),
+  }));
+
 const article = game.platform == "NES" ? "An" : "A";
 const kind =
   {
@@ -394,6 +410,19 @@ usePageMeta({
                   </div>
                 </td>
               </tr>
+              <tr v-if="otherFiles.length">
+                <td class="value-title other-files-title">Other files</td>
+                <td>
+                  <ul class="other-files">
+                    <li v-for="file in otherFiles" :key="file.url">
+                      <a :href="file.url">{{ file.name }}</a>
+                      <span v-if="file.description" class="file-description">
+                        {{ file.description }}
+                      </span>
+                    </li>
+                  </ul>
+                </td>
+              </tr>
             </table>
 
             <br />
@@ -613,6 +642,8 @@ td.value-title.devtoolinfo {
 }
 .info-table td.value-title {
   padding-right: 1.5rem;
+  /* Never break a label mid-word when the values need the room */
+  overflow-wrap: normal;
 }
 .info-table tr:not(:last-child) td {
   border-bottom: 1px solid var(--surface-border);
@@ -626,6 +657,27 @@ td.value-title.devtoolinfo {
 }
 .developer-link .pi {
   font-size: 0.8rem;
+}
+
+.other-files-title {
+  vertical-align: top;
+  white-space: nowrap;
+}
+.other-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.other-files li {
+  overflow-wrap: anywhere;
+}
+.other-files li:not(:last-child) {
+  margin-bottom: 0.35rem;
+}
+.file-description {
+  margin-left: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
 }
 
 .gametitle {
