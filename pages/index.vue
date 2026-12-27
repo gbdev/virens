@@ -28,6 +28,119 @@ const heroStats = computed(() => {
     { value: formatCount(stats.tags?.oss), label: "Open Source" },
   ];
 });
+
+// Every showcase fetches its slugs one by one from
+// /api/<endpoint>/<slug>.json, and links to its own "Browse all" page.
+const SHOWCASES = {
+  event: {
+    title: "Events",
+    link: "/events",
+    endpoint: "event",
+    slugs: [
+      "gbajam21",
+      "gbajam26",
+      "gbajam24",
+      "gbcompo25",
+      "gbcompo21",
+      "gbcompo23",
+    ],
+  },
+  game: {
+    title: "Games",
+    link: "/search?typetag=game",
+    endpoint: "entry",
+    slugs: [
+      "snorpung_dangan-gb2",
+      "unearthed",
+      "rhythm-land",
+      "gbamicrojam23",
+      "ucity",
+      "dango-dash",
+      "varooom3d",
+      "skyland",
+      "benjelter_ormblok",
+      "inky-and-the-alien-aquarium-demo",
+      "sym-merged",
+      "hero-core-gba-port",
+      "core-machina",
+      "gumpyfunction__feed-it-souls",
+      "patmorita__hermano-game-boy",
+      "apotris",
+      "sips",
+      "videogamestorytime_fortune-and-glory",
+    ],
+  },
+  demo: {
+    title: "Demoscene",
+    link: "/search?typetag=demo",
+    endpoint: "entry",
+    slugs: [
+      "back-to-color",
+      "gejmbaj",
+      "knark",
+      "is-that-a-demo-in-your-pocket",
+      "oh",
+      "space-waste",
+    ],
+  },
+  music: {
+    title: "Music Cartridges",
+    link: "/search?typetag=music",
+    endpoint: "entry",
+    slugs: [
+      "zilogized",
+      "back-to-space",
+      "freebie-gbs-2019",
+      "xmas2016",
+      "kabcorp__8bit-sunset",
+      "playinstinct_neon-nova",
+    ],
+  },
+  tool: {
+    title: "Tools",
+    link: "/search?typetag=tool",
+    endpoint: "entry",
+    slugs: [
+      "lsdj",
+      "carillon-editor",
+      "oshf_tomato-do",
+      "droneboy",
+      "pearacidic__monster-orc-arina-a-game-boy-tool",
+      "stopwatch-version-1",
+    ],
+  },
+};
+
+const CARD_FIELDS = {
+  event: ["slug", "name", "logo", "period", "basepath"],
+  entry: ["slug", "title", "developer", "screenshots", "basepath"],
+};
+
+async function fetchShowcase({ endpoint, slugs }) {
+  const responses = await Promise.allSettled(
+    slugs.map((slug) =>
+      $fetch(`${config.BASE_API_URL}/api/${endpoint}/${slug}.json`),
+    ),
+  );
+  return responses
+    .filter(({ status }) => status === "fulfilled")
+    .map(({ value }) =>
+      Object.fromEntries(
+        CARD_FIELDS[endpoint].map((field) => [field, value[field]]),
+      ),
+    );
+}
+
+const { data: entries } = await useAsyncData("showcases", async () =>
+  Object.fromEntries(
+    await Promise.all(
+      Object.entries(SHOWCASES).map(async ([key, showcase]) => [
+        key,
+        await fetchShowcase(showcase),
+      ]),
+    ),
+  ),
+);
 </script>
 <template>
   <div class="grid">
@@ -132,7 +245,7 @@ const heroStats = computed(() => {
       <h2 class="section-title">Showcase</h2>
     </section>
     <Showcase
-      v-for="(showcase, key, index) in showcases"
+      v-for="(showcase, key, index) in SHOWCASES"
       :key="key"
       :title="showcase.title"
       :link="showcase.link"
@@ -147,125 +260,6 @@ const heroStats = computed(() => {
     </Showcase>
   </div>
 </template>
-<script>
-// Every showcase fetches its slugs one by one from
-// /api/<endpoint>/<slug>.json, and links to its own "Browse all" page.
-const SHOWCASES = {
-  event: {
-    title: "Events",
-    link: "/events",
-    endpoint: "event",
-    slugs: [
-      "gbajam21",
-      "gbajam26",
-      "gbajam24",
-      "gbcompo25",
-      "gbcompo21",
-      "gbcompo23",
-    ],
-  },
-  game: {
-    title: "Games",
-    link: "/search?typetag=game",
-    endpoint: "entry",
-    slugs: [
-      "snorpung_dangan-gb2",
-      "unearthed",
-      "rhythm-land",
-      "gbamicrojam23",
-      "ucity",
-      "dango-dash",
-      "varooom3d",
-      "skyland",
-      "benjelter_ormblok",
-      "inky-and-the-alien-aquarium-demo",
-      "sym-merged",
-      "hero-core-gba-port",
-      "core-machina",
-      "gumpyfunction__feed-it-souls",
-      "patmorita__hermano-game-boy",
-      "apotris",
-      "sips",
-      "videogamestorytime_fortune-and-glory",
-    ],
-  },
-  demo: {
-    title: "Demoscene",
-    link: "/search?typetag=demo",
-    endpoint: "entry",
-    slugs: [
-      "back-to-color",
-      "gejmbaj",
-      "knark",
-      "is-that-a-demo-in-your-pocket",
-      "oh",
-      "space-waste",
-    ],
-  },
-  music: {
-    title: "Music Cartridges",
-    link: "/search?typetag=music",
-    endpoint: "entry",
-    slugs: [
-      "zilogized",
-      "back-to-space",
-      "freebie-gbs-2019",
-      "xmas2016",
-      "kabcorp__8bit-sunset",
-      "playinstinct_neon-nova",
-    ],
-  },
-  tool: {
-    title: "Tools",
-    link: "/search?typetag=tool",
-    endpoint: "entry",
-    slugs: [
-      "lsdj",
-      "carillon-editor",
-      "oshf_tomato-do",
-      "droneboy",
-      "pearacidic__monster-orc-arina-a-game-boy-tool",
-      "stopwatch-version-1",
-    ],
-  },
-};
-
-export default {
-  data() {
-    return {
-      stats: null,
-      showcases: SHOWCASES,
-      entries: Object.fromEntries(Object.keys(SHOWCASES).map((k) => [k, []])),
-    };
-  },
-  mounted: function () {
-    let config = useRuntimeConfig().public;
-    fetch(config.BASE_API_URL + "/api/stats")
-      .then((response) => response.json())
-      .then((data) => {
-        this.stats = data;
-      });
-
-    Object.entries(this.showcases).forEach(([key, showcase]) => {
-      showcase.slugs.forEach((slug) => {
-        fetch(
-          config.BASE_API_URL +
-            "/api/" +
-            showcase.endpoint +
-            "/" +
-            slug +
-            ".json",
-        )
-          .then((response) => response.json())
-          .then((data) => {
-            this.entries[key].push(data);
-          });
-      });
-    });
-  },
-};
-</script>
-
 <style type="text/css">
 .brand-card {
   text-align: center;

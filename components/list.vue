@@ -19,6 +19,7 @@ const config = useRuntimeConfig().public;
                 If there's at least one screenshot of the game, pick the first one as the cover, otherwise go for the placeholder
               -->
               <img
+                loading="lazy"
                 :src="
                   slotProps.data.screenshots.length > 0
                     ? config.BASE_API_URL +

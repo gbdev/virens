@@ -9,6 +9,7 @@ const config = useRuntimeConfig().public;
           <div class="product-grid-item-content">
             <router-link tag="li" :to="'/event/' + slotProps.data.slug">
               <img
+                loading="lazy"
                 :src="
                   slotProps.data.logo
                     ? config.BASE_API_URL +
