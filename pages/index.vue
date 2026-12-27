@@ -169,6 +169,21 @@ const { data: entries } = await useAsyncData("showcases", async () =>
               We're on a mission to build an open digital repository providing
               accurate metadata and emulating capabilities directly in the
               browser.
+              <br />
+              <br />
+              You can support us by
+              <a href="https://github.com/gbdev/virens" target="_blank"
+                >contributing</a
+              >,
+              <a
+                href="https://github.com/gbdev/homebrewhub-submit/issues/new?template=submit-game.yml"
+                target="_blank"
+                >submitting new entries</a
+              >
+              or
+              <a href="https://opencollective.com/gbdev" target="_blank"
+                >donating on OpenCollective</a
+              >.
             </span>
           </div>
         </div>
