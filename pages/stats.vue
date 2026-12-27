@@ -109,6 +109,7 @@ export default {
 }
 .stats-table {
   width: 100%;
+  font-size: 1.15rem;
   margin-bottom: 0.5rem;
 }
 .stats-table td {
@@ -117,13 +118,13 @@ export default {
 .stats-table .stats-value {
   text-align: right;
   font-weight: 600;
-  font-family: monospace;
+  font-family: var(--font-family-mono);
 }
 .stats-total {
   font-size: 3rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  font-family: monospace;
+  font-family: var(--font-family-mono);
 }
 .icon-widget {
   width: 105px;
