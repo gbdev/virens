@@ -31,3 +31,17 @@ export function formatEntryDate(date, month = "long") {
   }
   return parsed.toLocaleString("en-US", options);
 }
+
+export function sortByDate(entries, newestFirst) {
+  const dated = entries.map((entry) => ({
+    entry,
+    time: parseEntryDate(entry.date)?.getTime() ?? null,
+  }));
+  dated.sort((a, b) => {
+    if (a.time === null || b.time === null) {
+      return (a.time === null) - (b.time === null);
+    }
+    return newestFirst ? b.time - a.time : a.time - b.time;
+  });
+  return dated.map(({ entry }) => entry);
+}

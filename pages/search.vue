@@ -124,6 +124,14 @@ usePageMeta({
       <div class="results-header">
         <h5>{{ entries.length }} Results</h5>
         <div class="view-switcher">
+          <Dropdown
+            @change="handlesort"
+            v-model="selectedSort"
+            :options="sorts"
+            optionLabel="name"
+            aria-label="Sort by"
+            class="sort-dropdown"
+          />
           <Button
             icon="pi pi-th-large"
             v-tooltip.top="'Grid view'"
@@ -147,13 +155,19 @@ usePageMeta({
       </div>
       <EntryTable
         v-if="view == 'table'"
-        :entries="entries"
+        :key="selectedSort.code"
+        :entries="sortedEntries"
         :first="first"
         :rows="tableRows"
         @update:first="onFirst"
         @update:rows="onRows"
       />
-      <List v-else :entries="entries" :first="first" @update:first="onFirst" />
+      <List
+        v-else
+        :entries="sortedEntries"
+        :first="first"
+        @update:first="onFirst"
+      />
     </div>
   </div>
 </template>
@@ -188,8 +202,27 @@ function queryKey(query) {
   );
 }
 
+const SORTS = [
+  { name: "Default order", code: "default" },
+  { name: "Newest first", code: "newest" },
+  { name: "Oldest first", code: "oldest" },
+];
+
 export default {
+  computed: {
+    sortedEntries: function () {
+      const { code } = this.selectedSort;
+      return code == "default"
+        ? this.entries
+        : sortByDate(this.entries, code == "newest");
+    },
+  },
   methods: {
+    handlesort: function () {
+      this.typing = false;
+      this.first = 0;
+      this.syncUrl("push");
+    },
     setView: function (view) {
       if (view == this.view) return;
       this.view = view;
@@ -296,6 +329,9 @@ export default {
     // the rows per page, which only the table view lets you change)
     buildQuery: function () {
       const query = this.filterParams();
+      if (this.selectedSort.code != "default") {
+        query.sort = this.selectedSort.code;
+      }
       const page = Math.floor(this.first / this.rowsPerPage()) + 1;
       if (page > 1) {
         query.page = String(page);
@@ -373,6 +409,10 @@ export default {
         });
       }
 
+      const sort = String(one(query.sort) || "").toLowerCase();
+      this.selectedSort =
+        SORTS.find((option) => option.code == sort) || SORTS[0];
+
       this.tableRows = TABLE_ROWS;
       const rows = parseInt(one(query.rows), 10);
       if (TABLE_ROWS_OPTIONS.includes(rows)) {
@@ -425,6 +465,8 @@ export default {
         { name: "GBA", code: "GBA" },
         { name: "NES", code: "NES" },
       ],
+      sorts: SORTS,
+      selectedSort: SORTS[0],
       selectedType: { name: "All", code: "all" },
       types: [
         { name: "All", code: "all" },
@@ -475,6 +517,13 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.view-switcher {
+  display: flex;
+  align-items: center;
+}
+.sort-dropdown {
+  margin-right: 0.5rem;
 }
 .view-switcher .p-button {
   color: var(--text-color-secondary);
