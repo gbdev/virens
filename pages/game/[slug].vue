@@ -272,7 +272,7 @@ useHead({
                 <td>
                   <a :href="'/search?typetag=' + game.typetag">
                     <Chip :class="'typetag ' + game.typetag">{{
-                      game.typetag
+                      game.typetag == "demo" ? "demoscene" : game.typetag
                     }}</Chip>
                   </a>
                 </td>

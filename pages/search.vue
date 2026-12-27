@@ -416,7 +416,7 @@ export default {
       types: [
         { name: "All", code: "all" },
         { name: "Game", code: "game" },
-        { name: "Demo", code: "demo" },
+        { name: "Demoscene", code: "demo" },
         { name: "Music", code: "music" },
         { name: "Tool", code: "tool" },
       ],

@@ -104,7 +104,9 @@ const tableData = computed(() =>
       :sortable="true"
     >
       <template #body="{ data }">
-        <span class="typetag">{{ data.typetag }}</span>
+        <span class="typetag">{{
+          data.typetag == "demo" ? "demoscene" : data.typetag
+        }}</span>
       </template>
     </Column>
     <Column

@@ -62,7 +62,7 @@ useHead({
                 <td class="stats-value">{{ stats.typetag.game }}</td>
               </tr>
               <tr>
-                <td class="stats-label">Demo</td>
+                <td class="stats-label">Demoscene</td>
                 <td class="stats-value">{{ stats.typetag.demo }}</td>
               </tr>
               <tr>

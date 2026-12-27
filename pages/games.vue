@@ -12,7 +12,7 @@ if (route.name == "music") {
   pagetitle = "HH - Music";
 } else if (route.name == "demos") {
   url = config.BASE_API_URL + "/api/search?typetag=demo&results=1000";
-  pagetitle = "HH - Demos";
+  pagetitle = "HH - Demoscene";
 } else if (route.name == "tools") {
   url = config.BASE_API_URL + "/api/search?typetag=tool&results=1000";
   pagetitle = "HH - Tools";
