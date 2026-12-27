@@ -10,3 +10,13 @@ export function normalizeDevelopers(developer) {
     typeof dev === "string" ? { name: dev } : dev,
   );
 }
+
+export function matchesDeveloper(developer, query) {
+  const wanted = (query || "").trim().toLowerCase();
+  return (
+    !wanted ||
+    normalizeDevelopers(developer).some((dev) =>
+      dev.name?.toLowerCase().includes(wanted),
+    )
+  );
+}

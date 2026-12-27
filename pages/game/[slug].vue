@@ -318,10 +318,20 @@ usePageMeta({
                     v-for="(dev, index) in developerList"
                     :key="dev.name"
                   >
-                    <a v-if="dev.link" :href="dev.link" target="_blank">{{
-                      dev.name
-                    }}</a>
-                    <template v-else>{{ dev.name }}</template>
+                    <a
+                      :href="
+                        '/search?developer=' + encodeURIComponent(dev.name)
+                      "
+                      >{{ dev.name }}</a
+                    >
+                    <a
+                      v-if="dev.link"
+                      :href="dev.link"
+                      target="_blank"
+                      class="developer-link"
+                      :aria-label="dev.name + '\'s website'"
+                      ><i class="pi pi-external-link" aria-hidden="true"></i
+                    ></a>
                     <template v-if="dev.role"> ({{ dev.role }})</template>
                     <template v-if="index < developerList.length - 1"
                       >,
@@ -605,6 +615,13 @@ td.value-title.devtoolinfo {
 }
 .value-title {
   font-weight: 600;
+}
+
+.developer-link {
+  margin-left: 0.4rem;
+}
+.developer-link .pi {
+  font-size: 0.8rem;
 }
 
 .gametitle {

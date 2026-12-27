@@ -91,6 +91,17 @@ usePageMeta({
           />
         </div>
       </div>
+      <div class="col-12 md:col-3 xl:col-2">
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"> Author </span>
+          <InputText
+            @input="onTextInput"
+            @keyup.enter="handlesearch()"
+            v-model="developerQuery"
+            placeholder="Name"
+          />
+        </div>
+      </div>
       <div class="col-12 lg:col-2 md:col-3">
         <div class="p-inputgroup">
           <Button
@@ -216,6 +227,7 @@ export default {
     resetsearch: function () {
       this.selectedPlatform = null;
       this.textQuery = null;
+      this.developerQuery = null;
       this.selectedType = { name: "All", code: "all" };
       this.selectedTags = [];
       this.handlesearch();
@@ -275,6 +287,9 @@ export default {
       if (this.textQuery) {
         params.q = this.textQuery;
       }
+      if (this.developerQuery) {
+        params.developer = this.developerQuery;
+      }
       return params;
     },
     // The URL query for the current state: the filters plus the page (and
@@ -298,10 +313,8 @@ export default {
     },
     fetchEntries: function () {
       const config = useRuntimeConfig().public;
-      const params = new URLSearchParams({
-        results: 10000,
-        ...this.filterParams(),
-      });
+      const { developer, ...apiParams } = this.filterParams();
+      const params = new URLSearchParams({ results: 10000, ...apiParams });
       // Responses can arrive out of order (e.g. while typing): only the
       // latest request gets to set the results
       const request = ++this.lastRequest;
@@ -309,7 +322,9 @@ export default {
         .then((response) => response.json())
         .then((data) => {
           if (request != this.lastRequest) return;
-          this.entries = data["entries"];
+          this.entries = data["entries"].filter((entry) =>
+            matchesDeveloper(entry.developer, developer),
+          );
           // A page past the end of the results (e.g. an old link) shows the
           // last page instead
           const perPage = this.rowsPerPage();
@@ -326,6 +341,7 @@ export default {
     setSearchParameters: function (query) {
       const one = (value) => (Array.isArray(value) ? value[0] : value);
       this.textQuery = one(query.q) || null;
+      this.developerQuery = one(query.developer) || null;
 
       this.selectedPlatform = null;
       const platform = String(one(query.platform) || "").toUpperCase();
@@ -402,6 +418,7 @@ export default {
       lastRequest: 0,
       selectedPlatform: null,
       textQuery: null,
+      developerQuery: null,
       platforms: [
         { name: "GB", code: "GB" },
         { name: "GBC", code: "GBC" },
