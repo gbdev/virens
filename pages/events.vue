@@ -4,6 +4,36 @@ usePageMeta({
   description:
     "Browse homebrew development events for Game Boy, Game Boy Color, Game Boy Advance and NES: game jams, competitions and their entries.",
 });
+
+const route = useRoute();
+const router = useRouter();
+const searchUrl =
+  useRuntimeConfig().public.BASE_API_URL + "/api/search/events?";
+
+const textQuery = ref(null);
+
+const { data } = await useFetch(searchUrl + "results=10000");
+const events = ref(data.value?.events ?? null);
+
+function resetsearch() {
+  textQuery.value = null;
+  handlesearch();
+}
+
+async function handlesearch() {
+  const params = textQuery.value ? { title: textQuery.value } : {};
+  router.push({ query: params });
+
+  const response = await fetch(
+    searchUrl + new URLSearchParams({ results: 10000, ...params }),
+  );
+  events.value = (await response.json()).events;
+}
+
+onMounted(() => {
+  if (route.query.title) textQuery.value = route.query.title;
+  handlesearch();
+});
 </script>
 
 <template>
@@ -50,47 +80,6 @@ usePageMeta({
     </div>
   </div>
 </template>
-<script>
-export default {
-  methods: {
-    resetsearch: function () {
-      this.textQuery = null;
-      this.handlesearch();
-    },
-    handlesearch: function () {
-      let config = useRuntimeConfig().public;
-      let baseurl = config.BASE_API_URL + "/api/search/events?";
-      let params = {};
-
-      if (this.textQuery) {
-        params["title"] = this.textQuery;
-      }
-      let url = baseurl + new URLSearchParams({ results: 10000, ...params });
-
-      fetch(url).then((response) => {
-        response.json().then((data) => {
-          this.events = data["events"];
-        });
-      });
-
-      this.$router.push({ query: params });
-    },
-  },
-  mounted: function () {
-    // Honor the query param, if any
-    if (this.$route.query.title) {
-      this.textQuery = this.$route.query.title;
-    }
-    this.handlesearch();
-  },
-  data() {
-    return {
-      events: null,
-      textQuery: null,
-    };
-  },
-};
-</script>
 <style scoped>
 .p-inputgroup-addon {
   flex-shrink: 0;

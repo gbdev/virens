@@ -37,6 +37,17 @@ export default defineNuxtModule({
           });
         });
 
+      await axios
+        .get(process.env.BASE_API_URL + "/api/search/events?results=1000")
+        .then(function (response) {
+          response.data.events.forEach((event) => {
+            sitemapRoutes.push("/event/" + event.slug);
+          });
+        })
+        .catch((error) => {
+          console.warn("Sitemap: can't get the events:", error.message);
+        });
+
       // https://github.com/ekalinin/sitemap.js#generate-a-one-time-sitemap-from-a-list-of-urls
       const stream = new SitemapStream({ hostname: options.hostname });
       return streamToPromise(
