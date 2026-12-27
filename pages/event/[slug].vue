@@ -32,7 +32,7 @@ if (event.logo) {
     "/events/" +
     event.slug +
     "/" +
-    event.logo;
+    encodeURIComponent(event.logo);
 }
 
 const eventdescription =
@@ -48,14 +48,11 @@ const entriesUrl =
 const { data: entriesData } = await useFetch(entriesUrl);
 const entries = entriesData.value?.entries || [];
 
-useHead({
-  title: event.name + " - Homebrew Hub",
-  meta: [
-    { name: "og:title", content: event.name },
-    { name: "og:description", content: eventdescription },
-    { name: "og:image", content: logoUrl },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
+usePageMeta({
+  title: event.name,
+  description: eventdescription,
+  image: logoUrl,
+  imageAlt: `${event.name} logo`,
 });
 </script>
 
@@ -68,7 +65,7 @@ useHead({
     <div class="col-12 lg:col-5 xl:col-5">
       <div class="card mb-0" style="padding-bottom: 1.5rem">
         <h3>Event</h3>
-        <span class="eventtitle">{{ event.name }}</span>
+        <h1 class="eventtitle">{{ event.name }}</h1>
         <table>
           <tr v-if="periodString">
             <td class="value-title">Period</td>

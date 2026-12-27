@@ -17,9 +17,14 @@ export default defineNuxtModule({
   },
   async setup(options, nuxt) {
     async function generateSitemap(routes) {
-      const sitemapRoutes = routes.map((route) => route.path);
-
-      console.log(sitemapRoutes);
+      const sitemapRoutes = routes
+        .filter(
+          (route) =>
+            !route.path.includes(":") &&
+            !route.redirect &&
+            !route.file?.endsWith("pages/games.vue"),
+        )
+        .map((route) => route.path);
 
       await axios
         /* this should use "useRuntimeConfig" but it's not available here and
@@ -34,9 +39,11 @@ export default defineNuxtModule({
 
       // https://github.com/ekalinin/sitemap.js#generate-a-one-time-sitemap-from-a-list-of-urls
       const stream = new SitemapStream({ hostname: options.hostname });
-      return streamToPromise(Readable.from(sitemapRoutes).pipe(stream)).then(
-        (data) => data.toString(),
-      );
+      return streamToPromise(
+        Readable.from(
+          sitemapRoutes.map((path) => path.replace(/\/*$/, "/")),
+        ).pipe(stream),
+      ).then((data) => data.toString());
     }
 
     function createSitemapFile(sitemap, filepath) {

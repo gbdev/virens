@@ -1,6 +1,9 @@
 <script setup>
-useHead({
+usePageMeta({
   title: "Homebrew Hub",
+  description:
+    "A digital repository of homebrew software produced for Game Boy, Game Boy Advance and NES, playable directly in the browser through accurate emulators.",
+  structuredData: { "@type": "WebSite", name: "Homebrew Hub" },
 });
 const config = useRuntimeConfig().public;
 

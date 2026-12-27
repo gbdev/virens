@@ -1,19 +1,14 @@
 <!-- Main app template -->
 <script setup>
 useHead({
+  htmlAttrs: { lang: "en" },
   meta: [
     // Twitter additional stuff
     { name: "twitter:site", content: "@gbdev0" },
     { name: "twitter:card", content: "summary" },
     // Open Graph
-    { name: "og:title", content: "Homebrew Hub" },
-    {
-      name: "og:description",
-      content:
-        "A digital repository of homebrew software produced for Game Boy, Game Boy Advance and NES, playable directly in the browser through accurate emulators.",
-    },
-    { name: "og:type", content: "website" },
-    { name: "og:site_name", content: "Homebrew Hub" },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "Homebrew Hub" },
   ],
 });
 </script>

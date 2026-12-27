@@ -1,6 +1,8 @@
 <script setup>
-useHead({
-  title: "HH - Disclaimer",
+usePageMeta({
+  title: "Disclaimer",
+  description:
+    "Copyright and takedown information about the games, ROMs and tools hosted on Homebrew Hub.",
 });
 </script>
 

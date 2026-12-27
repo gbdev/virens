@@ -1,6 +1,8 @@
 <script setup>
-useHead({
-  title: "HH - Credits",
+usePageMeta({
+  title: "Credits",
+  description:
+    "The people, projects and software behind Homebrew Hub, a gbdev community project.",
 });
 </script>
 <template>

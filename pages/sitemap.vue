@@ -8,8 +8,10 @@ const { data } = await useFetch(
 const entries = data.value["entries"];
 const total_entries = data.value["results"];
 
-useHead({
-  title: "HH - Sitemap",
+usePageMeta({
+  title: "Sitemap",
+  description:
+    "Every game, demo, music cartridge and tool available on Homebrew Hub.",
 });
 </script>
 

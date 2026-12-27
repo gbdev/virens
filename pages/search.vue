@@ -33,13 +33,9 @@ const pageMeta = computed(() => {
   return PAGE_META[typetag] || PAGE_META.all;
 });
 
-useHead({
-  title: () => pageMeta.value.title + " - Homebrew Hub",
-  meta: [
-    { name: "description", content: () => pageMeta.value.description },
-    { name: "og:title", content: () => pageMeta.value.title },
-    { name: "og:description", content: () => pageMeta.value.description },
-  ],
+usePageMeta({
+  title: () => pageMeta.value.title,
+  description: () => pageMeta.value.description,
 });
 </script>
 

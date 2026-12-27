@@ -96,12 +96,11 @@ function goBack() {
   }
 }
 
-// /games, /demos, ... redirect to /search?typetag=..., so match on that
 const sections = [
-  { label: "Games", href: "/games", typetag: "game" },
-  { label: "Demoscene", href: "/demos", typetag: "demo" },
-  { label: "Music", href: "/music", typetag: "music" },
-  { label: "Tools", href: "/tools", typetag: "tool" },
+  { label: "Games", href: "/search?typetag=game", typetag: "game" },
+  { label: "Demoscene", href: "/search?typetag=demo", typetag: "demo" },
+  { label: "Music", href: "/search?typetag=music", typetag: "music" },
+  { label: "Tools", href: "/search?typetag=tool", typetag: "tool" },
   { label: "Events", href: "/events" },
 ];
 

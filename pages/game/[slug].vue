@@ -55,13 +55,6 @@ const downloadRomTooltip =
     NES: "Use an emulator like Mesen to play downloaded ROMs",
   }[game.platform] || "Use an emulator to play downloaded ROMs";
 
-let type = "";
-if (game.typetag) {
-  type = game.typetag;
-} else {
-  type = game;
-}
-
 const platformName =
   {
     GB: "Game Boy",
@@ -69,13 +62,6 @@ const platformName =
     GBA: "Game Boy Advance",
     NES: "NES",
   }[game.platform] || "Game Boy";
-
-let gamedescription = "";
-if (type == "music") {
-  gamedescription = `A ${platformName} music cartridge by ${developer}. Listen online for free.`;
-} else {
-  gamedescription = `A ${platformName} homebrew ${type} by ${developer}. Play online for free.`;
-}
 
 let screenshot_url = "";
 
@@ -87,7 +73,7 @@ if (game.screenshots[0]) {
     "/entries/" +
     game.slug +
     "/" +
-    game.screenshots[0];
+    encodeURIComponent(game.screenshots[0]);
 }
 
 let rom_endpoint = "";
@@ -139,14 +125,49 @@ if (hasRom) {
     romFile.filename;
 }
 
-useHead({
-  title: gametitle + " - Homebrew Hub",
-  meta: [
-    { name: "og:title", content: gametitle },
-    { name: "og:description", content: gamedescription },
-    { name: "og:image", content: screenshot_url },
-    { name: "twitter:card", content: "summary_large_image" },
-  ],
+const article = game.platform == "NES" ? "An" : "A";
+const kind =
+  {
+    demo: "homebrew demo",
+    music: "music cartridge",
+    tool: "homebrew tool",
+  }[game.typetag] || "homebrew game";
+const callToAction =
+  {
+    demo: "Watch it online for free.",
+    music: "Listen online for free.",
+    tool: "Run it online for free.",
+  }[game.typetag] || "Play online for free.";
+
+const description = truncateDescription(
+  `${article} ${platformName} ${kind}` +
+    (developer ? ` by ${developer}.` : ".") +
+    (hasRom ? ` ${callToAction}` : "") +
+    (game.description ? ` ${game.description}` : ""),
+);
+
+usePageMeta({
+  title: gametitle,
+  description,
+  image: screenshot_url,
+  imageAlt: `${gametitle} screenshot`,
+  structuredData: {
+    "@type":
+      { demo: "CreativeWork", music: "MusicRecording", tool: "WebApplication" }[
+        game.typetag
+      ] || "VideoGame",
+    name: gametitle,
+    description,
+    image: screenshot_url || undefined,
+    author: developerList.length
+      ? developerList.map((dev) => ({ "@type": "Person", name: dev.name }))
+      : undefined,
+    datePublished: /^\d{4}(-\d\d){0,2}(T|$)/.test(game.date)
+      ? game.date
+      : undefined,
+    gamePlatform:
+      !game.typetag || game.typetag == "game" ? platformName : undefined,
+  },
 });
 </script>
 
@@ -246,7 +267,7 @@ useHead({
         <h3>Homebrew Information</h3>
         <div class="flex justify-content-between mb-6">
           <div class="w-full">
-            <span class="gametitle">{{ game.title }}</span>
+            <h1 class="gametitle">{{ game.title }}</h1>
             <table class="info-table">
               <tr v-if="game.platform">
                 <td class="value-title">Platform</td>

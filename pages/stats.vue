@@ -1,6 +1,8 @@
 <script setup>
-useHead({
-  title: "Homebrew Hub - Stats",
+usePageMeta({
+  title: "Statistics",
+  description:
+    "Statistics about the entries on Homebrew Hub, by platform and type.",
 });
 </script>
 <template>

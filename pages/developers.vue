@@ -1,6 +1,7 @@
 <script setup>
-useHead({
-  title: "HH - Developers",
+usePageMeta({
+  title: "Developers",
+  description: "Documentation about the Homebrew Hub API.",
 });
 </script>
 <template>
