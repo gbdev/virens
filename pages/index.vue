@@ -20,12 +20,42 @@ const heroStats = computed(() => {
   const stats = stats_data.value;
   if (!stats) return [];
   return [
-    { value: formatCount(stats.total), label: "Entries" },
-    { value: formatCount(stats.platforms?.gb), label: "Game Boy" },
-    { value: formatCount(stats.platforms?.gbc), label: "Game Boy Color" },
-    { value: formatCount(stats.platforms?.gba), label: "Game Boy Advance" },
-    { value: formatCount(stats.platforms?.nes), label: "NES" },
-    { value: formatCount(stats.tags?.oss), label: "Open Source" },
+    {
+      value: formatCount(stats.total),
+      label: "Entries",
+      query: {},
+      accent: "all",
+    },
+    {
+      value: formatCount(stats.platforms?.gb),
+      label: "Game Boy",
+      query: { platform: "GB" },
+      accent: "gb",
+    },
+    {
+      value: formatCount(stats.platforms?.gbc),
+      label: "Game Boy Color",
+      query: { platform: "GBC" },
+      accent: "gbc",
+    },
+    {
+      value: formatCount(stats.platforms?.gba),
+      label: "Game Boy Advance",
+      query: { platform: "GBA" },
+      accent: "gba",
+    },
+    {
+      value: formatCount(stats.platforms?.nes),
+      label: "NES",
+      query: { platform: "NES" },
+      accent: "nes",
+    },
+    {
+      value: formatCount(stats.tags?.oss),
+      label: "Open Source",
+      query: { tags: "Open Source" },
+      accent: "oss",
+    },
   ];
 });
 
@@ -193,10 +223,24 @@ const { data: entries } = await useAsyncData("showcases", async () =>
 
     <div class="col-12">
       <div v-if="stats_data" class="stats-strip">
-        <div v-for="stat in heroStats" :key="stat.label" class="stat">
-          <span class="stat-value">{{ stat.value }}</span>
-          <span class="stat-label">{{ stat.label }}</span>
-        </div>
+        <NuxtLink
+          v-for="stat in heroStats"
+          :key="stat.label"
+          :to="{ path: '/search', query: stat.query }"
+          :class="['stat', stat.accent]"
+          :aria-label="`${stat.value} ${stat.label}`"
+        >
+          <span class="stat-value" aria-hidden="true">
+            <span
+              v-for="(digit, index) in stat.value"
+              :key="index"
+              class="digit"
+              :style="{ '--index': index }"
+              ><span class="reel" :data-digit="digit">{{ digit }}</span></span
+            >
+          </span>
+          <span class="stat-label" aria-hidden="true">{{ stat.label }}</span>
+        </NuxtLink>
       </div>
     </div>
 
@@ -279,6 +323,9 @@ const { data: entries } = await useAsyncData("showcases", async () =>
 .brand-card {
   text-align: center;
 }
+.brand-card.card {
+  padding-bottom: 1rem;
+}
 .card {
   margin: 10px 10px 0px 10px;
 }
@@ -301,20 +348,90 @@ const { data: entries } = await useAsyncData("showcases", async () =>
   padding: 1.5rem 0 1rem;
 }
 .stat {
+  --accent-from: var(--primary-color);
+  --accent-to: var(--primary-color);
   display: flex;
   flex-direction: column;
   align-items: center;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.stat.gb {
+  --accent-from: #9bbc0f;
+  --accent-to: #447144;
+}
+.stat.gbc {
+  --accent-from: #6d6b9e;
+  --accent-to: #9a2257;
+}
+.stat.gba {
+  --accent-from: #5e48ff;
+  --accent-to: #1e00ff;
+}
+.stat.nes {
+  --accent-from: #ff0000;
+  --accent-to: #a30000;
+}
+.stat:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 0.5rem;
 }
 .stat-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    monospace;
+  display: flex;
+  font-family: var(--font-family-mono);
   font-size: 2.5rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--text-color);
 }
+.digit {
+  height: 1.2em;
+  margin: -0.1em 0;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.reel {
+  display: block;
+  position: relative;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition-delay: calc(var(--index) * 50ms);
+}
+.reel::after {
+  content: attr(data-digit);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent-from) 80%, var(--text-color)),
+    color-mix(in srgb, var(--accent-to) 80%, var(--text-color))
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.stat:focus-visible .reel {
+  transform: translateY(-100%);
+}
+.stat:focus-visible .stat-label {
+  color: var(--text-color);
+}
+@media (hover: hover) {
+  .stat:hover .reel {
+    transform: translateY(-100%);
+  }
+  .stat:hover .stat-label {
+    color: var(--text-color);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    transition: none;
+  }
+}
 .stat-label {
+  transition: color 0.2s;
   margin-top: 0.4rem;
   font-size: 0.75rem;
   font-weight: 600;
