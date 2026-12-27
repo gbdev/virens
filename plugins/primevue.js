@@ -20,6 +20,7 @@ import SelectButton from "primevue/selectbutton";
 import MultiSelect from "primevue/multiselect";
 import Dropdown from "primevue/dropdown";
 import ProgressSpinner from "primevue/progressspinner";
+import Skeleton from "primevue/skeleton";
 import Chart from "primevue/chart";
 import Galleria from "primevue/galleria";
 
@@ -44,6 +45,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component("DataTable", DataTable);
   nuxtApp.vueApp.component("Column", Column);
   nuxtApp.vueApp.component("ProgressSpinner", ProgressSpinner);
+  nuxtApp.vueApp.component("Skeleton", Skeleton);
   nuxtApp.vueApp.component("Chart", Chart);
   nuxtApp.vueApp.component("Galleria", Galleria);
 });

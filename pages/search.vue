@@ -120,9 +120,9 @@ usePageMeta({
       </div>
     </div>
     <br />
-    <div v-if="entries != null">
+    <div :aria-busy="entries == null && !failed">
       <div class="results-header">
-        <h5>{{ entries.length }} Results</h5>
+        <h5>{{ resultsTitle }}</h5>
         <div class="view-switcher">
           <Dropdown
             @change="handlesort"
@@ -149,31 +149,39 @@ usePageMeta({
         </div>
       </div>
 
-      <div v-if="entries.length == 0">
-        Welp, it looks like there are no results matching your query.
-        <a href="#" @click="resetsearch">Reset?</a>
+      <div v-if="failed">
+        Something went wrong while loading the results.
+        <a href="#" @click.prevent="fetchEntries">Try again?</a>
       </div>
-      <EntryTable
-        v-if="view == 'table'"
-        :key="selectedSort.code"
-        :entries="sortedEntries"
-        :first="first"
-        :rows="tableRows"
-        @update:first="onFirst"
-        @update:rows="onRows"
-      />
-      <List
-        v-else
-        :entries="sortedEntries"
-        :first="first"
-        @update:first="onFirst"
-      />
+      <ResultsSkeleton v-else-if="entries == null" :view="view" />
+      <template v-else>
+        <div v-if="entries.length == 0">
+          Welp, it looks like there are no results matching your query.
+          <a href="#" @click="resetsearch">Reset?</a>
+        </div>
+        <EntryTable
+          v-if="view == 'table'"
+          :key="selectedSort.code"
+          :entries="sortedEntries"
+          :first="first"
+          :rows="tableRows"
+          @update:first="onFirst"
+          @update:rows="onRows"
+        />
+        <List
+          v-else
+          :entries="sortedEntries"
+          :first="first"
+          @update:first="onFirst"
+        />
+      </template>
     </div>
   </div>
 </template>
 <script>
 import List from "../components/list";
 import EntryTable from "../components/entry-table";
+import ResultsSkeleton from "../components/results-skeleton";
 
 const VIEW_STORAGE_KEY = "hh-search-view";
 
@@ -210,6 +218,11 @@ const SORTS = [
 
 export default {
   computed: {
+    resultsTitle: function () {
+      if (this.failed) return "Results";
+      if (this.entries == null) return "Loading…";
+      return `${this.entries.length} Results`;
+    },
     sortedEntries: function () {
       const { code } = this.selectedSort;
       return code == "default"
@@ -354,6 +367,7 @@ export default {
       // Responses can arrive out of order (e.g. while typing): only the
       // latest request gets to set the results
       const request = ++this.lastRequest;
+      this.failed = false;
       fetch(config.BASE_API_URL + "/api/search?" + params)
         .then((response) => response.json())
         .then((data) => {
@@ -370,6 +384,11 @@ export default {
               perPage;
             this.syncUrl("replace");
           }
+        })
+        .catch(() => {
+          if (request != this.lastRequest) return;
+          this.entries = null;
+          this.failed = true;
         });
     },
     // Set every filter, the page and the rows per page from the URL query,
@@ -450,6 +469,7 @@ export default {
   data() {
     return {
       entries: null,
+      failed: false,
       view: "grid",
       first: 0,
       tableRows: TABLE_ROWS,
@@ -509,7 +529,7 @@ export default {
       ],
     };
   },
-  components: { List, EntryTable },
+  components: { List, EntryTable, ResultsSkeleton },
 };
 </script>
 <style scoped>
